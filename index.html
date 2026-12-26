@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>趣味数学游园会 · 六大闯关挑战</title>
+  <link rel="stylesheet" href="./styles/main.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-home" class="btn btn-pill btn-ghost hidden" type="button" aria-label="返回游园会大厅">
+          <span class="btn-icon">🏠</span>
+          <span>返回大厅</span>
+        </button>
+        <div class="brand" id="brand-title">
+          <span class="brand-badge">🎪</span>
+          <div>
+            <h1 class="brand-name">趣味数学游园会</h1>
+            <p class="brand-sub">六大益智闯关 · 集齐印章拿奖状</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-passport" class="passport-chip" type="button" title="查看我的闯关集章护照">
+          <span class="passport-star">⭐</span>
+          <span class="passport-label">集章</span>
+          <strong id="stamp-count">0 / 6</strong>
+        </button>
+        <button id="btn-sound" class="icon-toggle" type="button" aria-pressed="true" title="开关音效">
+          🔊
+        </button>
+        <button id="btn-voice" class="icon-toggle" type="button" aria-pressed="false" title="开关语音鼓励">
+          🗣️
+        </button>
+      </div>
+    </header>
+
+    <main id="app-main" class="app-main" tabindex="-1"></main>
+  </div>
+
+  <!-- Celebratory Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div id="modal-badge" class="modal-badge">🏆</div>
+      <h2 id="modal-title" class="modal-title">闯关成功！</h2>
+      <p id="modal-desc" class="modal-desc"></p>
+      <div id="modal-extra" class="modal-extra"></div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
