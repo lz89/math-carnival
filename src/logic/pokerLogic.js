@@ -41,6 +41,15 @@ export const CARD_SUITS = [
   { symbol: '♦', color: 'red' },
 ];
 
+const portraitPools = { boy: [1, 3, 4, 7], girl: [0, 2, 5, 6] };
+
+export function drawTeamPortraits([blue, red], rng = Math.random) {
+  if (!Object.hasOwn(portraitPools, blue) || !Object.hasOwn(portraitPools, red)) return null;
+  const pick = pool => pool[Math.floor(rng() * pool.length)];
+  const first = pick(portraitPools[blue]);
+  return [first, pick(portraitPools[red].filter(index => index !== first))];
+}
+
 export function getPokerLevel(limit = 10) {
   return POKER_LEVELS[limit] || POKER_LEVELS[10];
 }
@@ -77,7 +86,7 @@ export function createPokerState(mode = 'ai', rng = Math.random, limit = POKER_L
       {
         index: 0,
         name: mode === 'ai' ? '小挑战者（你）' : '蓝队小朋友',
-        avatar: '👧',
+        avatar: mode === 'ai' ? '👧' : '☺',
         cards: [],
         sum: 0,
         stood: false,
@@ -86,7 +95,7 @@ export function createPokerState(mode = 'ai', rng = Math.random, limit = POKER_L
       {
         index: 1,
         name: mode === 'ai' ? '小智伙伴（AI）' : '红队小朋友',
-        avatar: mode === 'ai' ? '🤖' : '👦',
+        avatar: mode === 'ai' ? '🤖' : '☺',
         cards: [],
         sum: 0,
         stood: false,

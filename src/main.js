@@ -9,7 +9,7 @@ import { mountTowerGame } from './games/towerGame.js';
 import { mountHanoiGame } from './games/hanoiGame.js';
 import { mountMathGame } from './games/mathGame.js';
 import { mountClockGame } from './games/clockGame.js';
-import { mountPokerGame } from './games/pokerGame.js?v=1.13.0';
+import { mountPokerGame } from './games/pokerGame.js?v=1.14.0';
 
 import { mountBalanceGame } from './games/balanceGame.js?v=1.5.1';
 

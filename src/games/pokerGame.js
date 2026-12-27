@@ -1,13 +1,14 @@
-import { teamAvatarButton } from './pokerAvatars.js?v=1.13.0';
+import { teamPortrait, playerSetup } from './pokerAvatars.js?v=1.14.0';
 import { h, clearEl, onKeyActivate } from '../core/dom.js';
 import {
   POKER_LEVELS,
   getPokerLevel,
+  drawTeamPortraits,
   createPokerState,
   drawPokerCard,
   standPokerTurn,
   chooseAiPokerAction,
-} from '../logic/pokerLogic.js';
+} from '../logic/pokerLogic.js?v=1.14.0';
 
 function renderCardPips(card) {
   if (card.value <= 3) {
@@ -37,11 +38,13 @@ function renderPlayingCard(card, teamColor, isNewest = false) {
   );
 }
 
-export function mountPokerGame(container, { game, sfx, onPass, showModal }) {
+export function mountPokerGame(container, { game, sfx, onPass }) {
   let mode = 'ai';
   let targetLimit = 10; // Elevated default challenge (6 / 10 / 15 / 21 selectable!)
   let autoCalc = false; // Default OFF: encourage kids to calculate mentally!
   let state = createPokerState(mode, Math.random, targetLimit);
+  let portraits = null;
+  let choices = [null, null];
   let openPassModalFn = null;
   let feedback = {
     text: '当前目标上限 10 点（可上方切换 6 / 10 / 15 / 21 点），默认关闭自动算点数，请自己口算哦！',
@@ -75,6 +78,8 @@ export function mountPokerGame(container, { game, sfx, onPass, showModal }) {
   function reset(nextMode = mode, nextLimit = targetLimit) {
     roundToken += 1;
     clearPendingTimers();
+    if (mode !== nextMode || portraits) choices = [null, null];
+    portraits = null;
     mode = nextMode;
     targetLimit = nextLimit;
     openPassModalFn = null;
@@ -335,7 +340,7 @@ export function mountPokerGame(container, { game, sfx, onPass, showModal }) {
         h(
           'div',
           { className: 'poker-player-title-group' },
-          mode === 'pvp' ? teamAvatarButton(player.index, showModal) : null,
+          mode === 'pvp' ? teamPortrait(portraits[player.index]) : null,
           h('div', { className: `poker-player-name team-${teamColor}` },
             mode === 'pvp' ? player.name : `${player.avatar} ${player.name}`),
           verdictBadge,
@@ -367,7 +372,7 @@ export function mountPokerGame(container, { game, sfx, onPass, showModal }) {
   function render() {
     clearEl(root);
     const activePlayer = state.players[state.currentPlayer];
-    const isHumanTurn = state.status === 'playing' && (mode === 'pvp' || state.currentPlayer === 0);
+    const needsSetup = mode === 'pvp' && !portraits;
     const levelDef = getPokerLevel(targetLimit);
 
     const header = h(
@@ -457,7 +462,7 @@ export function mountPokerGame(container, { game, sfx, onPass, showModal }) {
           '👫 双人对战',
         ),
       ),
-      h(
+      needsSetup ? null : h(
         'button',
         {
           type: 'button',
@@ -470,6 +475,17 @@ export function mountPokerGame(container, { game, sfx, onPass, showModal }) {
         '🔄 重新发牌',
       ),
     );
+
+    if (needsSetup) {
+      root.append(header, h('section', { className: 'stage-card' }, limitBar, playerSetup(choices, () => {
+        portraits = drawTeamPortraits(choices);
+        if (!portraits) return;
+        sfx.click();
+        render();
+        root.querySelector('.poker-side-actions button')?.focus({ preventScroll: true });
+      })));
+      return;
+    }
 
     const activeTeam = state.currentPlayer === 0 ? 'blue' : 'red';
     const deckClickable = state.status === 'playing' && mode === 'ai' && state.currentPlayer === 0;

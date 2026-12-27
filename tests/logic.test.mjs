@@ -54,6 +54,7 @@ import {
 } from '../src/logic/clockLogic.js';
 import {
   POKER_LIMIT,
+  drawTeamPortraits,
   createPokerState,
   drawPokerCard,
   standPokerTurn,
@@ -711,5 +712,21 @@ test('Each mosaic reveals its own locally packaged WebP illustration', () => {
   for (const id of ids) {
     const file = readFileSync(new URL(`../src/assets/mosaic/${id}.webp`, import.meta.url));
     assert.equal(file.toString('ascii', 8, 12), 'WEBP', id);
+  }
+});
+
+test('Poker deals distinct portraits matching each child’s choice only after both choose', () => {
+  assert.equal(drawTeamPortraits([null, 'girl']), null);
+  assert.equal(drawTeamPortraits(['boy', null]), null);
+  const pools = { boy: [1, 3, 4, 7], girl: [0, 2, 5, 6] };
+  for (const blue of Object.keys(pools)) for (const red of Object.keys(pools)) {
+    const seen = new Set();
+    for (const sample of [0, 0.25, 0.5, 0.99]) {
+      const [a, b] = drawTeamPortraits([blue, red], () => sample);
+      assert.ok(pools[blue].includes(a) && pools[red].includes(b));
+      assert.notEqual(a, b);
+      seen.add(a);
+    }
+    assert.equal(seen.size, 4);
   }
 });

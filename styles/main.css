@@ -1601,24 +1601,6 @@ body {
   white-space: nowrap;
 }
 
-.poker-avatar-trigger, .poker-avatar-option {
-  display: grid;
-  justify-items: center;
-  gap: 3px;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 750;
-  color: var(--ink);
-  cursor: pointer;
-}
-.poker-avatar-trigger {
-  min-width: 48px;
-  padding: 3px;
-  background: transparent;
-  border: 0;
-}
-.team-blue .poker-avatar-trigger { color: #1864ab; }
-.team-red .poker-avatar-trigger { color: #b32b36; }
 .poker-portrait {
   display: block;
   width: 46px;
@@ -1628,26 +1610,20 @@ body {
   background-size: 400% 200%;
   box-shadow: 0 0 0 2px currentColor;
 }
-.poker-avatar-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+.poker-setup { text-align: center; }
+.poker-setup h3 { margin: 16px 0 4px; }
+.poker-setup p { margin: 0 0 14px; }
+.poker-setup-teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.poker-setup-team { margin: 0; min-width: 0; padding: 8px; border: 2px solid #c9c9d8; border-radius: 16px; }
+.poker-neutral-face {
+  display: inline-grid; place-items: center; background: #eeeaf7; color: #514b65;
+  width: 54px; height: 54px; border-radius: 50%; font: 38px/1 sans-serif;
 }
-.poker-avatar-option {
-  position: relative;
-  align-content: start;
-  padding: 6px 2px;
-  border: 2px solid transparent;
-  border-radius: 12px;
-}
-.poker-avatar-option .poker-portrait { width: min(100%, 64px); box-shadow: none; }
-.poker-avatar-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.poker-avatar-option:has(:checked) { background: #e5f4eb; border-color: #26714b; }
-.poker-avatar-option:has(:checked)::after {
-  content: '✓'; position: absolute; top: 0; right: 0; padding: 0 4px;
-  border-radius: 0 8px; background: #26714b; color: white;
-}
-.poker-avatar-option:focus-within { outline: 2px solid var(--border-dark); outline-offset: 1px; }
+.poker-setup-options { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 8px; }
+.poker-setup-options label { display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 44px; padding: 2px 6px; border: 2px solid transparent; border-radius: 8px; cursor: pointer; }
+.poker-setup-options input { margin: 0; }
+.poker-setup-options label:has(:checked) { background: #e5f4eb; border-color: #26714b; }
 
 .poker-sum-pill {
   padding: 4px 11px;
