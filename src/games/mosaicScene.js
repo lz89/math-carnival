@@ -39,7 +39,7 @@ export function createMosaicScene(puzzle) {
   const picture = h('img', {
     alt: '', draggable: false,
     onLoad: () => scene.classList.add('ready'),
-    src: `./src/assets/mosaic/${puzzle.id}.webp`,
+    src: `./src/assets/mosaic/${puzzle.id}.webp?v=1.5.2`,
   });
   scene.append(backdrop(puzzle.scene),
     h('div', { className: 'mosaic-traveller' }, h('div', { className: 'mosaic-facing' }, picture)));

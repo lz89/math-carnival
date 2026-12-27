@@ -1,7 +1,7 @@
 import { h, createSvgFromStatic, onKeyActivate } from '../core/dom.js';
 import { MOSAICS, createMosaicState, placeMosaicTile } from '../logic/mosaicLogic.js?v=1.4.0';
 
-import { createMosaicScene } from './mosaicScene.js';
+import { createMosaicScene } from './mosaicScene.js?v=1.5.2';
 
 function tilePicture(tile, size) {
   // A common viewport scale preserves relative sizes when two pieces look alike.
