@@ -1,5 +1,5 @@
 import { h, createSvgFromStatic } from '../core/dom.js';
-import { createBalanceGame, deliverOrder, moveFruit, PAN_CAPACITY, weightDifference } from '../logic/balanceLogic.js';
+import { advanceBalance, createBalanceGame, MAX_ANSWER, ORDER_TYPES, orderAnswer, weighAnswer } from '../logic/balanceLogic.js?v=1.5.0';
 
 // The two hanging pans stay level while the beam turns around the central pin.
 const scaleDrawing = `<svg viewBox="0 0 500 220" aria-hidden="true" class="fruit-scale">
@@ -40,6 +40,44 @@ function fruitIcon(type, x, y, width, height) {
   return icon;
 }
 
+// Fit even a child's overestimate on the pan, keeping groups of five easy to count.
+function fillPan(pan, melons, small, fruit) {
+  const items = [...Array(melons).fill('melon'), ...Array(small).fill(fruit)];
+  const cols = Math.min(5, items.length);
+  const rows = Math.ceil(items.length / 5);
+  const cell = Math.min(melons ? 49 : 32, 136 / (cols || 1), 70 / (rows || 1));
+  pan.replaceChildren(...items.map((type, i) => {
+    const row = Math.floor(i / 5);
+    const inRow = Math.min(5, items.length - row * 5);
+    const x = (i % 5 - inRow / 2) * cell;
+    const size = type === 'melon' || !melons ? cell : cell * .72;
+    return fruitIcon(type, x + (cell - size) / 2, 84 - row * cell - size, size, size);
+  }));
+}
+
+function orderText({ order: o, fruit: f, weight: w }) {
+  const total = o.melons * w;
+  const target = orderAnswer(o, w);
+  if (o.type === 'share') return {
+    title: '分一分',
+    question: `客人只买一半，也就是 ${o.melons} 个西瓜。换成几个${f}一样重？`,
+    hint: '把左右两盘的水果都分成一样多的两份，只看其中一份。',
+    solution: `${o.clueMelons * w} ÷ 2 = ${target}。西瓜少一半，${f}的个数也少一半。`,
+  };
+  if (o.type === 'combine') return {
+    title: '合起来',
+    question: `${o.melons} 个西瓜，再加 ${o.extras} 个${f}。一共相当于几个${f}？`,
+    hint: `先把每个西瓜换成 ${w} 个${f}，再算上另外的 ${o.extras} 个。`,
+    solution: `${Array(o.melons).fill(w).join(' + ')} + ${o.extras} = ${target}。西瓜换成的和另外的${f}都要算。`,
+  };
+  return {
+    title: '补一补',
+    question: `要配出 ${o.melons} 个西瓜的重量。袋里已有 ${o.packed} 个${f}，还要补几个？`,
+    hint: '先算一共需要几个。已经装进袋子的，要从总数里去掉。',
+    solution: `${Array(o.melons).fill(w).join(' + ')} = ${total}，${total} − ${o.packed} = ${target}。只要补上还缺的部分。`,
+  };
+}
+
 export function mountBalanceGame(container, { sfx, onPass }) {
   let state = createBalanceGame();
   const board = createSvgFromStatic(scaleDrawing);
@@ -47,55 +85,73 @@ export function mountBalanceGame(container, { sfx, onPass }) {
   const pans = [...board.querySelectorAll('.balance-pan')];
   const [left, right] = board.querySelectorAll('.balance-load');
   const stage = h('span', { className: 'balance-ticket' });
-  const question = h('h3', { className: 'balance-question' });
-  const hint = h('p', { className: 'balance-hint' });
-  const leftLabel = h('span');
-  const rightLabel = h('span');
-  const status = h('p', { className: 'balance-status', role: 'status' });
-
-  function adjust(amount) {
-    if (moveFruit(state, amount)) {
-      sfx.pop();
+  const clue = h('p', { className: 'balance-clue' });
+  const question = h('h3', { className: 'balance-question', id: 'balance-question' });
+  const caption = h('p', { className: 'balance-caption' });
+  const hint = h('p', { className: 'balance-hint', id: 'balance-hint' });
+  const feedback = h('p', { className: 'balance-feedback', role: 'status' });
+  const input = h('input', {
+    className: 'balance-number', type: 'text', inputmode: 'numeric', autocomplete: 'off',
+    'aria-labelledby': 'balance-question', placeholder: '？',
+  });
+  const submit = h('button', { className: 'btn btn-primary', type: 'submit' }, '验一验');
+  const help = h('button', {
+    className: 'btn btn-ghost', type: 'button', 'aria-controls': 'balance-hint',
+    onClick: () => {
+      hint.hidden = !hint.hidden;
+      help.setAttribute('aria-expanded', String(!hint.hidden));
+      help.textContent = hint.hidden ? '给我一点提示' : '收起提示';
+    },
+  });
+  const form = h('form', {
+    className: 'balance-answer', onSubmit: e => {
+      e.preventDefault();
+      const raw = input.value.trim().normalize('NFKC');
+      if (!/^\d+$/.test(raw) || Number(raw) > MAX_ANSWER) {
+        feedback.textContent = `请填一个 0 到 ${MAX_ANSWER} 之间的整数。`;
+        input.focus();
+        return;
+      }
+      if (!weighAnswer(state, Number(raw))) return;
+      if (state.phase === 'correct') sfx.correct();
+      else sfx.tick();
       render();
-    }
-  }
-
-  const minus = h('button', { type: 'button', className: 'btn btn-ghost', onClick: () => adjust(-1) });
-  const plus = h('button', { type: 'button', className: 'btn btn-warning', onClick: () => adjust(1) });
-  const deliver = h('button', { type: 'button', className: 'btn btn-success', onClick: finishOrder }, '交给客人');
+      next.focus({ preventScroll: true });
+    },
+  }, input, h('span', {}, '个'), submit, help);
+  const next = h('button', {
+    className: 'btn btn-success', type: 'button', onClick: () => {
+      if (state.phase === 'complete') return restart();
+      if (!advanceBalance(state)) return;
+      if (state.phase === 'complete') {
+        render();
+        onPass({
+          summary: `你会把水果分成两份、合起来算，还能算出袋里缺几个！三单中有 ${state.firstTry} 单一次算对。`,
+          bestNote: `三单完成 · ${state.firstTry} 单一次算对`, score: state.firstTry, onReplay: restart,
+        });
+      } else {
+        render();
+        input.focus({ preventScroll: true });
+      }
+    },
+  });
   const root = h('section', { className: 'fruit-stall' },
     h('header', { className: 'fruit-stall-heading' }, h('h2', {}, '天平水果摊'), stage),
-    h('div', { className: 'fruit-stall-counter' }, question, hint, board,
-      h('div', { className: 'balance-labels' }, leftLabel, rightLabel), status,
-      h('div', { className: 'balance-buttons' }, minus, plus, deliver)));
+    h('div', { className: 'fruit-stall-counter' }, clue, board, caption, question, form, hint, feedback, next));
   container.appendChild(root);
-
-  function finishOrder() {
-    if (state.completed) return restart();
-    if (!deliverOrder(state)) return;
-    render();
-    if (state.completed) {
-      onPass({
-        summary: `你称出了 1 个西瓜和 ${state.unitWeight} 个${state.smallFruit}一样重，还帮三位客人配好了水果！`,
-        bestNote: '称准了三单水果',
-        onReplay: restart,
-      });
-    } else {
-      sfx.correct();
-      plus.focus();
-    }
-  }
 
   function restart() {
     state = createBalanceGame();
     render();
-    plus.focus();
+    input.focus({ preventScroll: true });
   }
 
   function render() {
-    const { smallFruit, index, count } = state;
-    const order = state.orders[index];
-    const difference = weightDifference(state);
+    const { order, weight, fruit, phase } = state;
+    const thinking = phase === 'thinking';
+    const correct = phase === 'correct' || phase === 'complete';
+    const words = orderText(state);
+    const difference = thinking ? 0 : state.answer - orderAnswer(order, weight);
     const angle = Math.max(-11, Math.min(11, difference * 4));
     const radians = angle * Math.PI / 180;
     beam.style.transform = `rotate(${angle}deg)`;
@@ -103,35 +159,27 @@ export function mountBalanceGame(container, { sfx, onPass }) {
       const arm = i === 0 ? -142 : 142;
       pan.style.transform = `translate(${arm * (Math.cos(radians) - 1)}px, ${arm * Math.sin(radians)}px)`;
     });
-    const fruit = smallFruit === '苹果' ? 'apple' : 'orange';
-    left.replaceChildren();
-    for (let i = 0; i < order.melons; i++) {
-      const x = order.melons === 2 ? i * 62 - 65 : order.extras ? -50 : -35;
-      left.append(fruitIcon('melon', x, 32, 68, 55));
-    }
-    if (order.extras) left.append(fruitIcon(fruit, 18, 49, 32, 36));
-    right.replaceChildren();
-    for (let i = 0; i < count; i++) {
-      const row = Math.floor(i / 5);
-      const columns = Math.min(5, count - row * 5);
-      const x = ((i % 5) - (columns - 1) / 2) * 23 - 14;
-      right.append(fruitIcon(fruit, x, 55 - row * 23, 28, 30));
-    }
-    const load = `${order.melons} 个西瓜` + (order.extras ? `和 1 个${smallFruit}` : '');
-    stage.textContent = `第 ${index + 1} / ${state.orders.length} 单`;
-    question.textContent = `几个${smallFruit}和${load}一样重？`;
-    hint.textContent = index === 0 ? '猜一猜，再往右盘放水果试试看。' :
-      `刚才称过：1 个西瓜和 ${state.unitWeight} 个${smallFruit}一样重。`;
-    leftLabel.textContent = `左盘 · ${load}`;
-    rightLabel.textContent = `右盘 · ${count} 个${smallFruit}`;
-    status.textContent = difference === 0 ? '两个盘子一样高，一样重啦！' :
-      difference < 0 ? '左盘低，西瓜这边更重。右盘再放一个试试。' : '右盘低，这边更重。试试拿走一个。';
-    minus.textContent = `− 拿走一个`;
-    plus.textContent = `+ 放一个${smallFruit}`;
-    minus.disabled = state.completed || count === 0;
-    plus.disabled = state.completed || count === PAN_CAPACITY;
-    deliver.disabled = difference !== 0;
-    deliver.textContent = state.completed ? '再摆一次摊' : '交给客人';
+    const icon = fruit === '苹果' ? 'apple' : 'orange';
+    fillPan(left, thinking ? order.clueMelons : order.melons, thinking ? 0 : order.extras, icon);
+    const rightCount = thinking ? order.clueMelons * weight : order.packed + state.answer;
+    fillPan(right, 0, rightCount, icon);
+    stage.textContent = `第 ${state.index + 1} / ${ORDER_TYPES.length} 单 · ${words.title}`;
+    clue.textContent = `称重线索：${order.clueMelons} 个西瓜和 ${order.clueMelons * weight} 个${fruit}一样重。`;
+    caption.textContent = thinking ? '天平上是已经称好的一份。' :
+      `左盘：${order.melons} 个西瓜${order.extras ? `和 ${order.extras} 个${fruit}` : ''}　｜　右盘：${rightCount} 个${fruit}${order.packed ? `（已有 ${order.packed} + 你补的 ${state.answer}）` : ''}`;
+    question.textContent = words.question;
+    form.hidden = !thinking;
+    hint.textContent = words.hint;
+    hint.hidden = true;
+    help.setAttribute('aria-expanded', 'false');
+    help.textContent = '给我一点提示';
+    feedback.textContent = thinking ? '' :
+      `${correct ? '称平了！' : difference < 0 ? '右盘轻了。' : '右盘重了。'}${words.solution}`;
+    feedback.dataset.result = thinking ? '' : correct ? 'correct' : 'review';
+    next.hidden = thinking;
+    next.textContent = phase === 'complete' ? '再摆一次摊' : phase === 'review' ? '再试一道同类题' :
+      state.index === ORDER_TYPES.length - 1 ? '领取印章' : '接下一单';
+    if (thinking) input.value = '';
   }
   render();
   return () => root.remove();

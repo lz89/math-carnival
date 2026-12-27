@@ -123,7 +123,7 @@ export const GAMES = [
     tag: '比较轻重',
     emoji: '⚖️',
     tint: 'linear-gradient(180deg, #e5f3dc 0%, rgba(229,243,220,0) 100%)',
-    rule: '往右盘放水果，也可以拿走。让两边一样重，帮三位客人称好水果！',
+    rule: '看称重线索，算出客人要几个水果，填好数量再验秤。完成三张订单就能集章！',
     svg: `<svg viewBox="0 0 110 84" aria-hidden="true">
       <g stroke="#365e50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
         <path d="M55 17v53m-17 2h34" fill="none"/>

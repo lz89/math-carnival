@@ -1,5 +1,5 @@
 import { MOSAICS, createMosaicState, placeMosaicTile } from '../src/logic/mosaicLogic.js';
-import { createBalanceGame, deliverOrder, moveFruit, PAN_CAPACITY, weightDifference } from '../src/logic/balanceLogic.js';
+import { advanceBalance, createBalanceGame, orderAnswer, weighAnswer } from '../src/logic/balanceLogic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -639,25 +639,47 @@ test('Storage (P1-10 & P2-17 regression): keeps stamps in memory when storage th
   assert.equal(progressStore.getStamps().tower.bestNote, '稳固高度 260');
 });
 
-test('Fruit scale: every batch can be balanced, doubled and corrected from overweight', () => {
-  for (const sample of [0, 0.5, 0.999]) {
-    const state = createBalanceGame(() => sample);
-    assert.ok(weightDifference(state) < 0);
-    assert.equal(moveFruit(state, -1), false);
-    for (let i = 0; i < PAN_CAPACITY; i++) assert.ok(moveFruit(state, 1));
-    assert.equal(moveFruit(state, 1), false);
-    for (const [index, target] of [state.unitWeight, 2 * state.unitWeight, state.unitWeight + 1].entries()) {
-      assert.equal(state.index, index);
-      assert.equal(deliverOrder(state), false);
-      if (index === 2) assert.ok(weightDifference(state) > 0);
-      while (state.count !== target) assert.ok(moveFruit(state, Math.sign(target - state.count)));
-      assert.equal(weightDifference(state), 0);
-      assert.ok(deliverOrder(state));
+test('Fruit scale: an estimate must be submitted before feedback or advancement', () => {
+  for (let seed = 1; seed <= 32; seed++) {
+    const rng = makeSeededRng(seed * 997);
+    const state = createBalanceGame(rng);
+    for (const type of ['share', 'combine', 'missing']) {
+      const order = state.order;
+      assert.equal(order.type, type);
+      assert.equal(advanceBalance(state, rng), false);
+      for (const invalid of [null, '', NaN, 1.5, -1, 21]) assert.equal(weighAnswer(state, invalid), false);
+      const answer = type === 'share' ? order.clueMelons * state.weight / 2 :
+        order.melons * state.weight + order.extras - order.packed;
+      assert.ok(answer > 0 && answer <= 20);
+      assert.ok(weighAnswer(state, answer));
+      assert.equal(state.phase, 'correct');
+      assert.equal(weighAnswer(state, answer), false);
+      assert.ok(advanceBalance(state, rng));
     }
-    assert.ok(state.completed);
-    assert.equal(moveFruit(state, -1), false);
-    assert.equal(deliverOrder(state), false);
+    assert.equal(state.phase, 'complete');
+    assert.equal(state.firstTry, 3);
+    assert.equal(advanceBalance(state, rng), false);
   }
+});
+
+test('Fruit scale: reviewing a worked answer requires a fresh same-skill calculation', () => {
+  const rng = makeSeededRng(43);
+  const state = createBalanceGame(rng);
+  for (const type of ['share', 'combine', 'missing']) {
+    const oldAnswer = orderAnswer(state.order, state.weight);
+    assert.ok(weighAnswer(state, 0));
+    assert.equal(state.phase, 'review');
+    assert.equal(weighAnswer(state, oldAnswer), false);
+    assert.ok(advanceBalance(state, rng));
+    assert.equal(state.order.type, type);
+    assert.equal(state.answer, null);
+    const freshAnswer = orderAnswer(state.order, state.weight);
+    assert.notEqual(freshAnswer, oldAnswer);
+    assert.ok(weighAnswer(state, freshAnswer));
+    assert.ok(advanceBalance(state, rng));
+  }
+  assert.equal(state.phase, 'complete');
+  assert.equal(state.firstTry, 0);
 });
 
 test('Mosaic: every picture fits once, and rejected attempts preserve progress', () => {
