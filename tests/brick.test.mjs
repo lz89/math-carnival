@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createBrickRound, selectBrick, layBrick, readyToCheck, checkBridge } from '../src/logic/brickLogic.js';
+import { BRICKS, createBrickRound, selectBrick, layBrick, readyToCheck, checkBridge } from '../src/logic/brickLogic.js';
 
 function randomFrom(seed) {
   return () => (seed = (1664525 * seed + 1013904223) >>> 0) / 2 ** 32;
@@ -51,4 +51,41 @@ test('Repair: a mistaken replacement can be moved to the actual broken tile', ()
   layBrick(s,s.answer[wrong]);
   assert.equal(s.board[other],s.given[other]);
   assert.ok(checkBridge(s));
+});
+
+test('Replay deals fresh motifs and recent rules stay out of rotation', () => {
+  const seeded = randomFrom(73);
+  for (const rng of [seeded, () => 0]) {
+    let history = [];
+    const starts = new Set();
+    const motifs = new Set();
+    for (let i = 0; i < 240; i++) {
+      // Include interrupted games that repeatedly return to the first bridge.
+      const level = [0, 1, 2, 0, 0, 1, 2][i % 7];
+      const round = createBrickRound(level, rng, history);
+      const previous = history.filter(entry => entry.level === level).slice(-4);
+      assert.ok(!previous.some(entry => entry.pattern === round.pattern));
+      assert.notEqual(round.pattern, history.at(-1)?.pattern);
+      assert.equal(new Set(round.choices).size, 4);
+      for (const entry of [history.at(-1), previous.at(-1)]) {
+        assert.ok(round.choices.every(id => !entry?.choices.includes(id)));
+      }
+      round.unit.forEach(id => motifs.add(id));
+      if (level === 0) starts.add(round.pattern);
+      history = [...history.slice(-11), { level, pattern: round.pattern, choices: round.choices }];
+    }
+    assert.ok(starts.size >= 5);
+    if (rng === seeded) assert.deepEqual(motifs, new Set(BRICKS));
+  }
+});
+
+test('The opening bridge can extend left, right or both ways', () => {
+  const ends = new Set();
+  const rng = randomFrom(22);
+  for (let i = 0; i < 60; i++) {
+    const { given } = createBrickRound(0, rng);
+    assert.equal(given.filter(tile => tile === null).length, 2);
+    ends.add([given[0] === null, given.at(-1) === null].join('/'));
+  }
+  assert.deepEqual(ends, new Set(['true/false', 'false/true', 'true/true']));
 });

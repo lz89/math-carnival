@@ -171,7 +171,7 @@ export const GAMES = [
     tag: '寻找重复规律',
     emoji: '🧱',
     tint: 'linear-gradient(180deg, #e3f3e9 0%, rgba(227,243,233,0) 100%)',
-    rule: '找出彩砖重复的花纹，接桥尾、补缺口、换错砖，让小兔走过三座桥。',
+    rule: '找出彩砖重复的花纹，接桥边的花纹、补缺口、换错砖，让小兔走过三座桥。',
     svg: `<svg viewBox="0 0 110 84" aria-hidden="true"><path d="M2 57q18-6 33 1t31 0 40-2v13H2z" fill="#8ccac9"/>
       <g stroke="#665443" stroke-width="2.5" stroke-linejoin="round">
         <path d="M7 49h95v8H7z" fill="#bc936f"/>
