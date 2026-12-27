@@ -165,4 +165,19 @@ export const GAMES = [
         <circle cx="26" cy="58" r="7" fill="#607885"/><circle cx="74" cy="58" r="7" fill="#607885"/>
       </g></svg>`,
   },
+  {
+    id: 'bricks',
+    title: '彩砖铺路队',
+    tag: '寻找重复规律',
+    emoji: '🧱',
+    tint: 'linear-gradient(180deg, #e3f3e9 0%, rgba(227,243,233,0) 100%)',
+    rule: '找出彩砖重复的花纹，接桥尾、补缺口、换错砖，让小兔走过三座桥。',
+    svg: `<svg viewBox="0 0 110 84" aria-hidden="true"><path d="M2 57q18-6 33 1t31 0 40-2v13H2z" fill="#8ccac9"/>
+      <g stroke="#665443" stroke-width="2.5" stroke-linejoin="round">
+        <path d="M7 49h95v8H7z" fill="#bc936f"/>
+        <rect x="9" y="30" width="22" height="19" rx="4" fill="#ffd36b"/><rect x="32" y="30" width="22" height="19" rx="4" fill="#a5d59c"/>
+        <rect x="55" y="30" width="22" height="19" rx="4" fill="#ffd36b"/><rect x="78" y="30" width="22" height="19" rx="4" fill="#a5d59c"/>
+      </g><g fill="#976527"><circle cx="20" cy="40" r="5"/><circle cx="66" cy="40" r="5"/></g>
+      <path d="M37 44q-1-10 12-9-1 11-12 9zm46 0q-1-10 12-9-1 11-12 9z" fill="#315e42"/></svg>`,
+  },
 ];
