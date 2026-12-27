@@ -1601,6 +1601,54 @@ body {
   white-space: nowrap;
 }
 
+.poker-avatar-trigger, .poker-avatar-option {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  color: var(--ink);
+  cursor: pointer;
+}
+.poker-avatar-trigger {
+  min-width: 48px;
+  padding: 3px;
+  background: transparent;
+  border: 0;
+}
+.team-blue .poker-avatar-trigger { color: #1864ab; }
+.team-red .poker-avatar-trigger { color: #b32b36; }
+.poker-portrait {
+  display: block;
+  width: 46px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #f5e1c8 url('../src/assets/poker/children.jpg') no-repeat;
+  background-size: 400% 200%;
+  box-shadow: 0 0 0 2px currentColor;
+}
+.poker-avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.poker-avatar-option {
+  position: relative;
+  align-content: start;
+  padding: 6px 2px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+}
+.poker-avatar-option .poker-portrait { width: min(100%, 64px); box-shadow: none; }
+.poker-avatar-option input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.poker-avatar-option:has(:checked) { background: #e5f4eb; border-color: #26714b; }
+.poker-avatar-option:has(:checked)::after {
+  content: '✓'; position: absolute; top: 0; right: 0; padding: 0 4px;
+  border-radius: 0 8px; background: #26714b; color: white;
+}
+.poker-avatar-option:focus-within { outline: 2px solid var(--border-dark); outline-offset: 1px; }
+
 .poker-sum-pill {
   padding: 4px 11px;
   border-radius: var(--radius-pill);

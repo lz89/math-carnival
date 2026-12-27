@@ -1,3 +1,4 @@
+import { teamAvatarButton } from './pokerAvatars.js?v=1.13.0';
 import { h, clearEl, onKeyActivate } from '../core/dom.js';
 import {
   POKER_LEVELS,
@@ -36,7 +37,7 @@ function renderPlayingCard(card, teamColor, isNewest = false) {
   );
 }
 
-export function mountPokerGame(container, { game, sfx, onPass }) {
+export function mountPokerGame(container, { game, sfx, onPass, showModal }) {
   let mode = 'ai';
   let targetLimit = 10; // Elevated default challenge (6 / 10 / 15 / 21 selectable!)
   let autoCalc = false; // Default OFF: encourage kids to calculate mentally!
@@ -334,7 +335,9 @@ export function mountPokerGame(container, { game, sfx, onPass }) {
         h(
           'div',
           { className: 'poker-player-title-group' },
-          h('div', { className: `poker-player-name team-${teamColor}` }, `${player.avatar} ${player.name}`),
+          mode === 'pvp' ? teamAvatarButton(player.index, showModal) : null,
+          h('div', { className: `poker-player-name team-${teamColor}` },
+            mode === 'pvp' ? player.name : `${player.avatar} ${player.name}`),
           verdictBadge,
         ),
         h('span', { className: `poker-sum-pill ${sumClass}`.trim() }, eqText),
