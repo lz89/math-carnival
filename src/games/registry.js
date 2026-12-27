@@ -148,4 +148,21 @@ export const GAMES = [
       <path d="M58 19l26 5 17 20H80z" fill="#ffab4e"/><path d="M80 44h21L84 59l-24 6z" fill="#ffd082"/>
       <circle cx="85" cy="36" r="2.4" fill="#51475a"/></g></svg>`,
   },
+  {
+    id: 'delivery',
+    title: '小小送货员',
+    tag: '方向与路线',
+    emoji: '🚚',
+    tint: 'linear-gradient(180deg, #e0f3e9 0%, rgba(224,243,233,0) 100%)',
+    rule: '先排方向箭头，再让小车出发。绕开树，完成送货、取件和最短路线三单挑战。',
+    svg: `<svg viewBox="0 0 110 84" aria-hidden="true">
+      <path d="M9 66h90V37" fill="none" stroke="#92b3aa" stroke-width="4" stroke-dasharray="5 4"/>
+      <g stroke="#355563" stroke-width="2.8" stroke-linejoin="round">
+        <rect x="10" y="22" width="49" height="35" rx="5" fill="#ffcb55"/>
+        <path d="M59 31h16l14 15v11H59z" fill="#ea7955"/>
+        <path d="M64 35h9l8 10H64z" fill="#d8f5f2"/>
+        <path d="M18 33h24m-24 8h16" stroke="#c18437" stroke-linecap="round"/>
+        <circle cx="26" cy="58" r="7" fill="#607885"/><circle cx="74" cy="58" r="7" fill="#607885"/>
+      </g></svg>`,
+  },
 ];

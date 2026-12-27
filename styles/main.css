@@ -302,6 +302,7 @@ body {
 
 .stamp-dots {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -2152,4 +2153,61 @@ body {
   .mosaic-pause { display: none; }
   .mosaic-stage.finished .mosaic-scene.ready { opacity: 1; animation: none; }
   .finished .mosaic-scene * { animation: none !important; }
+}
+
+/* Route planning at the parcel depot */
+.delivery-station {
+  width: min(100%, 690px); margin: 0 auto; padding: clamp(12px, 3vw, 22px);
+  color: #284955; background: #fffaf0; border: 3px solid #345763;
+  border-radius: 22px; box-shadow: 0 6px 0 #cbdcda;
+}
+.delivery-station header, .delivery-program-head, .delivery-keys, .delivery-actions, .delivery-legend {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.delivery-station header, .delivery-program-head { justify-content: space-between; }
+.delivery-station h2 { font-size: clamp(22px, 4vw, 30px); margin: 0; }
+.delivery-ticket { font-weight: 750; }
+.delivery-station h3 { font-size: clamp(16px, 3vw, 20px); text-align: center; margin: 16px 0 10px; }
+.delivery-map {
+  position: relative; display: grid; grid-template-columns: repeat(var(--delivery-size), 1fr);
+  grid-template-rows: repeat(var(--delivery-size), 1fr); width: min(100%, 330px); aspect-ratio: 1;
+  margin: auto; overflow: hidden; border: 3px solid #617c74; border-radius: 14px; background: #e8ecdb;
+}
+.delivery-cell {
+  display: grid; place-items: center; min-height: 0; min-width: 0; border: 1px solid #c0cbbb;
+  color: #5c7868; font-weight: 800; font-size: 14px; background: #fff8e5;
+}
+.delivery-cell.tree { background: #cfe5bc; }
+.delivery-cell.goal { background: #ffdfa5; }
+.delivery-cell.pickup { background: #cce8e5; }
+.delivery-cell.visited { box-shadow: inset 0 0 0 3px #92b8ba; }
+.delivery-cell svg, .delivery-truck svg { width: 76%; height: 76%; }
+.delivery-map.picked .pickup svg { opacity: .25; }
+.delivery-truck {
+  position: absolute; left: 0; top: 0; width: calc(100% / var(--delivery-size)); height: calc(100% / var(--delivery-size));
+  display: grid; place-items: center; pointer-events: none; transition: transform .32s ease-in-out;
+}
+.delivery-truck svg { width: 86%; height: 86%; filter: drop-shadow(0 2px 1px #786b4c55); }
+.delivery-legend, .delivery-keys, .delivery-actions { justify-content: center; }
+.delivery-legend { margin: 5px 0 12px; font-size: 13px; }
+.delivery-legend span { display: inline-flex; align-items: center; gap: 3px; }
+.delivery-legend [hidden] { display: none; }
+.delivery-legend svg { width: 24px; height: 24px; }
+.delivery-program { border-top: 1px solid #d0d8c8; padding-top: 12px; }
+.delivery-program-head strong { font-size: 14px; }
+.delivery-strip {
+  display: flex; flex-wrap: wrap; gap: 3px; min-height: 43px; margin: 6px 0 10px; padding: 4px;
+  border: 1.5px dashed #acbcaf; background: white; border-radius: 10px;
+}
+.delivery-arrow, .delivery-step { font: 800 23px var(--font-sans); border-radius: 8px; color: #214f60; cursor: pointer; }
+.delivery-arrow { width: 52px; height: 44px; border: 2px solid #57818a; background: #e0f1ed; box-shadow: 0 2px 0 #9eb8b3; }
+.delivery-step { width: 34px; height: 32px; border: 1px solid #b9cbc5; background: #ecf6f2; }
+.delivery-step[aria-pressed="true"], .delivery-step.current { background: #ffe2a3; outline: 2px solid #a97134; }
+.delivery-actions { margin-top: 10px; }
+.delivery-actions button { min-height: 44px; }
+.delivery-program button:disabled { opacity: .54; cursor: default; }
+.delivery-step.current:disabled { opacity: 1; }
+.delivery-status { text-align: center; font-size: 14px; margin: 10px 0 0; }
+@media (prefers-reduced-motion: reduce) {
+  .delivery-truck { transition: none; }
 }
