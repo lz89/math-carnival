@@ -78,7 +78,7 @@ function orderText({ order: o, fruit: f, weight: w }) {
   };
 }
 
-export function mountBalanceGame(container, { sfx, onPass }) {
+export function mountBalanceGame(container, { sfx, onPass, showModal }) {
   let state = createBalanceGame();
   const board = createSvgFromStatic(scaleDrawing);
   const beam = board.querySelector('.balance-beam');
@@ -114,27 +114,42 @@ export function mountBalanceGame(container, { sfx, onPass }) {
       }
       if (!weighAnswer(state, Number(raw))) return;
       if (state.phase === 'correct') sfx.correct();
-      else sfx.tick();
+      else sfx.wrong();
       render();
       next.focus({ preventScroll: true });
+      if (state.phase === 'review') {
+        const target = orderAnswer(state.order, state.weight);
+        showModal({
+          badge: '⚖️',
+          title: state.answer < target ? '还没称平，右盘轻了！' : '还没称平，右盘重了！',
+          desc: `你填了 ${state.answer} 个，正确答案是 ${target} 个。`,
+          extraNode: h('p', {}, orderText(state).solution),
+          actions: [
+            { label: '再试一道同类题', className: 'btn-primary', onClick: nextOrder },
+            { label: '再看看天平', className: 'btn-ghost' },
+          ],
+        });
+      }
     },
   }, input, h('span', {}, '个'), submit, help);
   const next = h('button', {
-    className: 'btn btn-success', type: 'button', onClick: () => {
-      if (state.phase === 'complete') return restart();
-      if (!advanceBalance(state)) return;
-      if (state.phase === 'complete') {
-        render();
-        onPass({
-          summary: `你会把水果分成两份、合起来算，还能算出袋里缺几个！三单中有 ${state.firstTry} 单一次算对。`,
-          bestNote: `三单完成 · ${state.firstTry} 单一次算对`, score: state.firstTry, onReplay: restart,
-        });
-      } else {
-        render();
-        input.focus({ preventScroll: true });
-      }
-    },
+    className: 'btn btn-success', type: 'button', onClick: nextOrder,
   });
+
+  function nextOrder() {
+    if (state.phase === 'complete') return restart();
+    if (!advanceBalance(state)) return;
+    if (state.phase === 'complete') {
+      render();
+      onPass({
+        summary: `你会把水果分成两份、合起来算，还能算出袋里缺几个！三单中有 ${state.firstTry} 单一次算对。`,
+        bestNote: `三单完成 · ${state.firstTry} 单一次算对`, score: state.firstTry, onReplay: restart,
+      });
+    } else {
+      render();
+      input.focus({ preventScroll: true });
+    }
+  }
   const root = h('section', { className: 'fruit-stall' },
     h('header', { className: 'fruit-stall-heading' }, h('h2', {}, '天平水果摊'), stage),
     h('div', { className: 'fruit-stall-counter' }, clue, board, caption, question, form, hint, feedback, next));

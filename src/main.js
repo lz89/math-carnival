@@ -11,7 +11,7 @@ import { mountMathGame } from './games/mathGame.js';
 import { mountClockGame } from './games/clockGame.js';
 import { mountPokerGame } from './games/pokerGame.js';
 
-import { mountBalanceGame } from './games/balanceGame.js?v=1.5.0';
+import { mountBalanceGame } from './games/balanceGame.js?v=1.5.1';
 
 import { mountMosaicGame } from './games/mosaicGame.js?v=1.4.0';
 
@@ -360,6 +360,7 @@ function openGame(gameId) {
     game,
     sfx,
     isModalOpen,
+    showModal,
     onPass: (info) => handleGamePass(mountToken, gameId, info),
     onBack: () => renderHub(),
   });
