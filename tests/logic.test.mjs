@@ -1,3 +1,4 @@
+import { MOSAICS, createMosaicState, placeMosaicTile } from '../src/logic/mosaicLogic.js';
 import { createBalanceGame, deliverOrder, moveFruit, PAN_CAPACITY, weightDifference } from '../src/logic/balanceLogic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -657,4 +658,27 @@ test('Fruit scale: every batch can be balanced, doubled and corrected from overw
     assert.equal(moveFruit(state, -1), false);
     assert.equal(deliverOrder(state), false);
   }
+});
+
+test('Mosaic: every picture fits once, and rejected attempts preserve progress', () => {
+  for (const puzzle of MOSAICS) {
+    const state = createMosaicState(puzzle, makeSeededRng(5));
+    const wrong = puzzle.tiles.findIndex(t => t.key !== puzzle.tiles[0].key);
+    assert.equal(placeMosaicTile(state, wrong, 0), false);
+    assert.ok(state.placed.every(p => p === null));
+    for (const i of state.order) {
+      assert.ok(placeMosaicTile(state, i, i));
+      assert.equal(placeMosaicTile(state, i, i), false);
+    }
+    assert.ok(state.completed);
+    assert.deepEqual(new Set(state.placed), new Set(state.order));
+  }
+});
+
+test('Mosaic: either congruent cabin piece fits either rocket opening, once per piece', () => {
+  const state = createMosaicState(MOSAICS.find(p => p.id === 'rocket'));
+  assert.ok(placeMosaicTile(state, 2, 1));
+  assert.equal(placeMosaicTile(state, 2, 2), false);
+  assert.equal(placeMosaicTile(state, 1, 1), false);
+  assert.ok(placeMosaicTile(state, 1, 2));
 });

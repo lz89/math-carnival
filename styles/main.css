@@ -2048,3 +2048,72 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .balance-beam, .balance-pan { transition: none; }
 }
+
+/* Mosaic workshop */
+.mosaic-studio {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  padding: clamp(12px, 3vw, 25px);
+  background: #fffaf1;
+  border: 3px solid #53475e;
+  border-radius: 22px;
+  box-shadow: 0 6px 0 #ddd1cf;
+  color: #443d50;
+}
+.mosaic-header, .mosaic-picker, .mosaic-tray, .mosaic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.mosaic-header { justify-content: space-between; margin-bottom: 12px; }
+.mosaic-header h2 { font-size: clamp(22px, 4vw, 30px); margin: 0; }
+.mosaic-count { font-weight: 750; }
+.mosaic-picker button {
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; color: #51495a;
+  background: #fffdf7; border: 1.5px solid #cbbfc7; border-radius: 10px; padding: 7px 10px;
+}
+.mosaic-picker button[aria-pressed="true"] { background: #53475e; color: white; border-color: #53475e; }
+.mosaic-board {
+  display: block; width: 100%; height: clamp(215px, 46vw, 330px); margin: 13px auto;
+  background: radial-gradient(circle at 1px 1px, #d4dfda 1px, transparent 1.5px) 0 0 / 15px 15px, #eff7f0;
+  border: 2px solid #b9c9c2; border-radius: 14px;
+}
+.mosaic-slot { fill: #fffdf6; stroke: #807b85; stroke-width: 1.25; stroke-dasharray: 3 1.5; stroke-linejoin: round; cursor: pointer; }
+.mosaic-slot:not(.filled):hover, .mosaic-slot:focus-visible { fill: #fff0bc; stroke: #605077; stroke-width: 2; }
+.mosaic-slot.filled { stroke: #51475a; stroke-dasharray: none; cursor: default; }
+.mosaic-detail { display: none; pointer-events: none; }
+.finished .mosaic-detail { display: block; }
+.mosaic-hint { margin: 8px 0 12px; text-align: center; font-size: 15px; font-weight: 700; }
+.mosaic-tray, .mosaic-actions { justify-content: center; }
+.mosaic-tray[hidden] { display: none; }
+.mosaic-tile {
+  width: clamp(46px, 13vw, 72px); aspect-ratio: 1; padding: 4px; background: white;
+  border: 2px solid #9f929e; border-radius: 12px; box-shadow: 0 3px 0 #dbd3d0; cursor: grab;
+}
+.mosaic-tile svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+.mosaic-tile[aria-pressed="true"] { background: #fff1bc; outline: 2px solid #7f5d29; }
+.mosaic-tile:disabled { opacity: .25; box-shadow: none; cursor: default; }
+.mosaic-figure { transform-box: fill-box; transform-origin: center; }
+[data-picture="fish"] .finished .mosaic-figure { animation: mosaic-swim 2.8s ease-in-out infinite alternate; }
+[data-picture="fish"] .finished .tail { transform-origin: 61px 68px; animation: mosaic-fin .48s ease-in-out infinite alternate; }
+[data-picture="boat"] .finished .mosaic-figure { animation: mosaic-sail 2.4s ease-in-out infinite alternate; }
+[data-picture="butterfly"] .finished .mosaic-figure { animation: mosaic-flutter 2s ease-in-out infinite alternate; }
+.finished .wing-left, .finished .wing-right { transform-origin: 100px 70px; animation: mosaic-wings .6s ease-in-out infinite alternate; }
+[data-picture="rocket"] .finished .mosaic-figure { animation: mosaic-launch 2.2s ease-in-out infinite alternate; }
+.finished .mosaic-flame { transform-origin: 100px 102px; animation: mosaic-flame .2s linear infinite alternate; }
+[data-picture="turtle"] .finished .mosaic-figure { animation: mosaic-walk 3.6s ease-in-out infinite alternate; }
+.finished .foot-back, .finished .foot-front { transform-box: fill-box; transform-origin: top center; animation: mosaic-step .7s ease-in-out infinite alternate; }
+.finished .foot-front { animation-direction: alternate-reverse; }
+@keyframes mosaic-swim { from { transform: translate(-10px, 3px) rotate(-3deg); } to { transform: translate(12px, -5px) rotate(2deg); } }
+@keyframes mosaic-fin { to { transform: scaleX(.74) rotate(4deg); } }
+@keyframes mosaic-sail { from { transform: translate(-6px, 2px) rotate(-5deg); } to { transform: translate(7px, -3px) rotate(5deg); } }
+@keyframes mosaic-flutter { from { transform: translate(-5px, 4px) rotate(-3deg); } to { transform: translate(5px,-6px) rotate(3deg); } }
+@keyframes mosaic-wings { to { transform: scaleX(.63); } }
+@keyframes mosaic-launch { from { transform: translate(-3px, 5px) rotate(3deg); } to { transform: translate(4px, -9px) rotate(7deg); } }
+@keyframes mosaic-flame { to { transform: scaleY(.58); } }
+@keyframes mosaic-walk { from { transform: translateX(-12px); } to { transform: translateX(10px); } }
+@keyframes mosaic-step { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .mosaic-board.finished * { animation: none !important; }
+}

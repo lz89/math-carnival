@@ -135,4 +135,17 @@ export const GAMES = [
         <circle cx="55" cy="21" r="4" fill="#f3bf60"/>
       </g></svg>`,
   },
+  {
+    id: 'mosaic',
+    title: '拼块马赛克',
+    tag: '图形拼合',
+    emoji: '🧩',
+    tint: 'linear-gradient(180deg, #fff0da 0%, rgba(255,240,218,0) 100%)',
+    rule: '选五彩拼块补好轮廓，看看你拼的小鱼、帆船和火箭怎样动起来！',
+    svg: `<svg viewBox="0 0 110 84" aria-hidden="true"><g stroke="#51475a" stroke-width="2" stroke-linejoin="round">
+      <path d="M8 24l24 20L8 62z" fill="#ef9456"/>
+      <path d="M32 44l26-25 22 25z" fill="#ffca66"/><path d="M32 44h48L60 65z" fill="#f58c62"/>
+      <path d="M58 19l26 5 17 20H80z" fill="#ffab4e"/><path d="M80 44h21L84 59l-24 6z" fill="#ffd082"/>
+      <circle cx="85" cy="36" r="2.4" fill="#51475a"/></g></svg>`,
+  },
 ];
