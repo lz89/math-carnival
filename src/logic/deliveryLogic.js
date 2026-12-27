@@ -84,15 +84,19 @@ export function runDelivery(map, route) {
   let cell = map.start;
   const remaining = new Set([map.pickup, map.secondPickup].filter(Number.isInteger));
   const steps = [];
-  for (const direction of route) {
-    const next = deliveryNeighbor(map.size, cell, direction);
-    const error = next === null ? 'edge' : map.trees.includes(next) ? 'tree' : null;
-    if (!error) {
-      cell = next;
-      remaining.delete(cell);
-    }
-    steps.push({ cell, loaded: remaining.size === 0, error });
-    if (error) return { steps, result: error };
+  for (const [commandIndex, direction] of route.entries()) {
+    do {
+      const next = deliveryNeighbor(map.size, cell, direction);
+      const error = next === null ? 'edge' : map.trees.includes(next) ? 'tree' : null;
+      if (!error) {
+        cell = next;
+        remaining.delete(cell);
+      }
+      const frame = { cell, loaded: remaining.size === 0, error };
+      if (map.ice) frame.commandIndex = commandIndex;
+      steps.push(frame);
+      if (error) return { steps, result: error };
+    } while (map.ice?.includes(cell));
   }
   if (remaining.size) return { steps, result: 'noParcel' };
   if (cell !== map.goal) return { steps, result: 'notAtGoal' };

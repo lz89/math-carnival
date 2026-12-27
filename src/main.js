@@ -1,4 +1,4 @@
-import { GAMES } from './games/registry.js?v=1.11.0';
+import { GAMES } from './games/registry.js?v=1.12.0';
 import { sfx } from './core/sound.js';
 import { progressStore } from './core/storage.js';
 import { launchConfetti } from './core/confetti.js';
@@ -15,7 +15,7 @@ import { mountBalanceGame } from './games/balanceGame.js?v=1.5.1';
 
 import { mountMosaicGame } from './games/mosaicGame.js?v=1.5.2';
 
-import { mountDeliveryGame } from './games/deliveryGame.js?v=1.11.0';
+import { mountDeliveryGame } from './games/deliveryGame.js?v=1.12.0';
 
 import { mountBrickGame } from './games/brickGame.js?v=1.10.1';
 

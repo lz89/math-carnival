@@ -154,7 +154,7 @@ export const GAMES = [
     tag: '排箭头找路线',
     emoji: '🚚',
     tint: 'linear-gradient(180deg, #e0f3e9 0%, rgba(224,243,233,0) 100%)',
-    rule: '一个箭头走一格。排好路线让小车送货，最后用最少的步数取齐两个包裹。送完三单就能集章！',
+    rule: '一个箭头走一格。排好路线让小车送货，最后用最少的步数取齐两个包裹。送完三单就能集章！还可以选冰面快递、修好错路线和箭头收纳盒。',
     svg: `<svg viewBox="0 0 110 84" aria-hidden="true">
       <path d="M9 66h90V37" fill="none" stroke="#92b3aa" stroke-width="4" stroke-dasharray="5 4"/>
       <g stroke="#355563" stroke-width="2.8" stroke-linejoin="round">

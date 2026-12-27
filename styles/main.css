@@ -2156,6 +2156,14 @@ body {
 }
 
 /* Route planning at the parcel depot */
+.delivery-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 auto 12px; }
+.delivery-mode { min-height: 42px; padding: 6px 12px; border: 1px solid #57818a; border-radius: 14px; color: #214f60; background: #fffaf0; font: inherit; cursor: pointer; }
+.delivery-mode[aria-pressed="true"] { background: #285b60; color: white; }
+.delivery-station[hidden], .delivery-challenge [hidden] { display: none; }
+.delivery-cell.ice { background: #d6f5fb; }
+.delivery-repeat { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 10px; }
+.delivery-repeat select { font: inherit; border-radius: 8px; padding: 6px; }
+.delivery-step.repaired { border-bottom: 4px solid #278364; }
 .delivery-station {
   width: min(100%, 690px); margin: 0 auto; padding: clamp(12px, 3vw, 22px);
   color: #284955; background: #fffaf0; border: 3px solid #345763;

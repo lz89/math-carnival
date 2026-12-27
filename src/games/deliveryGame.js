@@ -1,16 +1,9 @@
-import { h, createSvgFromStatic } from '../core/dom.js';
-import { createDeliveryMap, DIRECTIONS, runDelivery } from '../logic/deliveryLogic.js?v=1.11.0';
+import { h } from '../core/dom.js';
+import { createDeliveryMap, DIRECTIONS, runDelivery } from '../logic/deliveryLogic.js?v=1.12.0';
 
-const art = {
-  truck: '<path fill="#ffcb55" d="M5 13h24v20H5z"/><path fill="#ea7955" d="M29 18h8l7 10v5H29z"/><path fill="#d8f5f2" d="M32 21h4l4 6h-8z"/><path d="M9 18h12m-12 5h8" stroke="#ba843d"/><circle cx="13" cy="34" r="4" fill="#526777"/><circle cx="36" cy="34" r="4" fill="#526777"/>',
-  tree: '<path fill="#a47950" d="M21 25h6v16h-6z"/><path fill="#71a77a" d="M10 29q-7-7 1-14 0-8 8-8 6-8 13-1 9 0 8 9 8 10-1 15-7 3-14-1-8 5-15 0z"/>',
-  goal: '<path fill="#fff3d1" d="M8 19h32v22H8z"/><path fill="#f19777" d="M5 19l7-12h24l7 12v4H5z"/><path d="M17 9l-3 11m13-11v11m5-11 3 11" stroke="#fff1cc" stroke-width="4"/><path fill="#74a89e" d="M13 28h22v10H13z"/>',
-  pickup: '<path fill="#e2a76b" d="M5 15l19-8 19 8v21l-19 8-19-9z"/><path fill="#f6ce87" d="M5 15l19 8 19-8-19-8z"/><path d="M24 23v20m-9-32 18 8v8" fill="none"/>',
-};
-
-function icon(name) {
-  return createSvgFromStatic(`<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#355563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${art[name]}</g></svg>`);
-}
+import { deliveryIcon as icon } from './deliveryArt.js?v=1.12.0';
+import { mountDeliveryChallenge } from './deliveryChallenge.js?v=1.12.0';
+import { challengeNames } from '../logic/deliveryChallenges.js?v=1.12.0';
 
 const orders = ['送到小店', '先取再送', '双份包裹'];
 const messages = {
@@ -53,7 +46,28 @@ export function mountDeliveryGame(container, { sfx, showModal, onPass, isModalOp
       h('div', { className: 'delivery-program-head' }, h('b', {}, '我的路线'), meter),
       strip, h('div', { className: 'delivery-keys' }, ...arrows),
       h('div', { className: 'delivery-actions' }, remove, clear, go), status));
-  container.append(root);
+  const extra = h('div');
+  let closeChallenge;
+  const modes = { orders: '送货集章', ...challengeNames };
+  const modeButtons = Object.entries(modes).map(([id, label]) => button(label, 'delivery-mode', () => switchMode(id)));
+  const menu = h('nav', { className: 'delivery-modes', 'aria-label': '选择送货玩法' }, modeButtons);
+  container.append(menu, root, extra);
+
+  function switchMode(id) {
+    closeChallenge?.();
+    closeChallenge = null;
+    if (phase === 'running') {
+      clearTimeout(timer);
+      phase = 'edit';
+      edit();
+    }
+    root.hidden = id !== 'orders';
+    Object.keys(modes).forEach((key, i) => {
+      modeButtons[i].setAttribute('aria-pressed', String(key === id));
+      modeButtons[i].disabled = key === id;
+    });
+    if (root.hidden) closeChallenge = mountDeliveryChallenge(extra, id, { sfx, showModal, isModalOpen }, switchMode);
+  }
 
   function position(cell) {
     truck.style.transform = `translate(${cell % map.size * 100}%, ${Math.floor(cell / map.size) * 100}%)`;
@@ -156,5 +170,6 @@ export function mountDeliveryGame(container, { sfx, showModal, onPass, isModalOp
     timer = setTimeout(step, 320);
   }
   newMap(0);
-  return () => { clearTimeout(timer); root.remove(); };
+  switchMode('orders');
+  return () => { clearTimeout(timer); closeChallenge?.(); menu.remove(); root.remove(); extra.remove(); };
 }
