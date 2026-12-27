@@ -1,13 +1,7 @@
 import { h, createSvgFromStatic, onKeyActivate } from '../core/dom.js';
-import { MOSAICS, createMosaicState, placeMosaicTile } from '../logic/mosaicLogic.js';
+import { MOSAICS, createMosaicState, placeMosaicTile } from '../logic/mosaicLogic.js?v=1.4.0';
 
-const detail = {
-  fish: '<circle cx="147" cy="57" r="3.3"/>',
-  boat: '<path d="M100 87V18l12 4-12 5" fill="#d46556" stroke="#63544f" stroke-width="2"/>',
-  butterfly: '<path d="M100 48q-2-13-10-14m10 14q2-13 10-14" fill="none" stroke="#625776" stroke-width="2"/>',
-  rocket: '<circle cx="100" cy="53" r="8" fill="#e9fbff" stroke="#526782" stroke-width="2"/><path class="mosaic-flame" d="M89 102l11 21 11-21" fill="#ffac48"/>',
-  turtle: '<circle cx="167" cy="58" r="2.8"/>',
-};
+import { createMosaicScene } from './mosaicScene.js';
 
 function tilePicture(tile, size) {
   // A common viewport scale preserves relative sizes when two pieces look alike.
@@ -34,8 +28,10 @@ export function mountMosaicGame(container, { sfx, onPass }) {
     const board = createSvgFromStatic(`<svg class="mosaic-board" viewBox="0 0 200 136" role="group" aria-label="${puzzle.name}拼图">
       <g class="mosaic-figure">${puzzle.tiles.map((tile, i) => `<polygon class="mosaic-slot ${tile.part}" points="${tile.points}" data-slot="${i}"
         role="button" tabindex="0" aria-label="第 ${i + 1} 格，${tile.name}"/>`).join('')}
-        <g class="mosaic-detail" fill="#3f4349" aria-hidden="true">${detail[puzzle.id]}</g>
+
       </g></svg>`);
+    const scene = createMosaicScene(puzzle);
+    const stage = h('div', { className: 'mosaic-stage' }, board, scene);
     const slots = [...board.querySelectorAll('.mosaic-slot')];
     const tray = h('div', { className: 'mosaic-tray', 'aria-label': '待拼彩片' });
     const actions = h('div', { className: 'mosaic-actions' });
@@ -72,7 +68,10 @@ export function mountMosaicGame(container, { sfx, onPass }) {
         tray.querySelector('button:not(:disabled)').focus({ preventScroll: true });
         return;
       }
-      board.classList.add('finished');
+      stage.classList.add('finished');
+      scene.setAttribute('role', 'img');
+      scene.setAttribute('aria-label', puzzle.action);
+      scene.removeAttribute('aria-hidden');
       tray.hidden = true;
       status.textContent = puzzle.action;
       showAward = onPass({
@@ -80,7 +79,14 @@ export function mountMosaicGame(container, { sfx, onPass }) {
         bestNote: `拼好了${puzzle.name}`, deferModal: true, onReplay: () => start(index),
       });
       const next = h('button', { type: 'button', className: 'btn btn-primary', onClick: () => start((index + 1) % MOSAICS.length) }, '拼下一幅');
-      actions.append(next, h('button', { type: 'button', className: 'btn btn-ghost', onClick: () => showAward?.() }, '查看印章'));
+      const pause = h('button', {
+        type: 'button', className: 'btn btn-ghost mosaic-pause',
+        onClick: () => {
+          const paused = scene.classList.toggle('paused');
+          pause.textContent = paused ? '继续播放' : '暂停动画';
+        },
+      }, '暂停动画');
+      actions.append(next, pause, h('button', { type: 'button', className: 'btn btn-ghost', onClick: () => showAward?.() }, '查看印章'));
       next.focus({ preventScroll: true });
     }
     slots.forEach((slot, i) => {
@@ -102,10 +108,11 @@ export function mountMosaicGame(container, { sfx, onPass }) {
     root.dataset.picture = puzzle.id;
     root.replaceChildren(
       h('header', { className: 'mosaic-header' }, h('h2', {}, '拼块马赛克'), count),
-      h('div', { className: 'mosaic-picker', role: 'group', 'aria-label': '选一幅拼图' },
-        ...MOSAICS.map((p, i) => h('button', { type: 'button', 'aria-pressed': String(i === index),
-          onClick: () => { if (puzzleIndex !== i || state.completed) start(i); } }, p.name))),
-      board, status, tray, actions,
+      ...['动物', '物品'].map(category => h('div', { className: 'mosaic-picker', role: 'group', 'aria-label': category },
+        h('strong', {}, category),
+        ...MOSAICS.flatMap((p, i) => p.category === category ? [h('button', { type: 'button', 'aria-pressed': String(i === index),
+          onClick: () => { if (puzzleIndex !== i || state.completed) start(i); } }, p.name)] : []))),
+      stage, status, tray, actions,
     );
   }
   start(0);

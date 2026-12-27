@@ -1,4 +1,4 @@
-import { GAMES } from './games/registry.js?v=1.3.0';
+import { GAMES } from './games/registry.js?v=1.4.0';
 import { sfx } from './core/sound.js';
 import { progressStore } from './core/storage.js';
 import { launchConfetti } from './core/confetti.js';
@@ -13,7 +13,7 @@ import { mountPokerGame } from './games/pokerGame.js';
 
 import { mountBalanceGame } from './games/balanceGame.js';
 
-import { mountMosaicGame } from './games/mosaicGame.js';
+import { mountMosaicGame } from './games/mosaicGame.js?v=1.4.0';
 
 const MOUNT_MAP = {
   mosaic: mountMosaicGame,

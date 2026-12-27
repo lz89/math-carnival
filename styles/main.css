@@ -2082,8 +2082,6 @@ body {
 .mosaic-slot { fill: #fffdf6; stroke: #807b85; stroke-width: 1.25; stroke-dasharray: 3 1.5; stroke-linejoin: round; cursor: pointer; }
 .mosaic-slot:not(.filled):hover, .mosaic-slot:focus-visible { fill: #fff0bc; stroke: #605077; stroke-width: 2; }
 .mosaic-slot.filled { stroke: #51475a; stroke-dasharray: none; cursor: default; }
-.mosaic-detail { display: none; pointer-events: none; }
-.finished .mosaic-detail { display: block; }
 .mosaic-hint { margin: 8px 0 12px; text-align: center; font-size: 15px; font-weight: 700; }
 .mosaic-tray, .mosaic-actions { justify-content: center; }
 .mosaic-tray[hidden] { display: none; }
@@ -2094,26 +2092,56 @@ body {
 .mosaic-tile svg { display: block; width: 100%; height: 100%; pointer-events: none; }
 .mosaic-tile[aria-pressed="true"] { background: #fff1bc; outline: 2px solid #7f5d29; }
 .mosaic-tile:disabled { opacity: .25; box-shadow: none; cursor: default; }
-.mosaic-figure { transform-box: fill-box; transform-origin: center; }
-[data-picture="fish"] .finished .mosaic-figure { animation: mosaic-swim 2.8s ease-in-out infinite alternate; }
-[data-picture="fish"] .finished .tail { transform-origin: 61px 68px; animation: mosaic-fin .48s ease-in-out infinite alternate; }
-[data-picture="boat"] .finished .mosaic-figure { animation: mosaic-sail 2.4s ease-in-out infinite alternate; }
-[data-picture="butterfly"] .finished .mosaic-figure { animation: mosaic-flutter 2s ease-in-out infinite alternate; }
-.finished .wing-left, .finished .wing-right { transform-origin: 100px 70px; animation: mosaic-wings .6s ease-in-out infinite alternate; }
-[data-picture="rocket"] .finished .mosaic-figure { animation: mosaic-launch 2.2s ease-in-out infinite alternate; }
-.finished .mosaic-flame { transform-origin: 100px 102px; animation: mosaic-flame .2s linear infinite alternate; }
-[data-picture="turtle"] .finished .mosaic-figure { animation: mosaic-walk 3.6s ease-in-out infinite alternate; }
-.finished .foot-back, .finished .foot-front { transform-box: fill-box; transform-origin: top center; animation: mosaic-step .7s ease-in-out infinite alternate; }
-.finished .foot-front { animation-direction: alternate-reverse; }
-@keyframes mosaic-swim { from { transform: translate(-10px, 3px) rotate(-3deg); } to { transform: translate(12px, -5px) rotate(2deg); } }
-@keyframes mosaic-fin { to { transform: scaleX(.74) rotate(4deg); } }
-@keyframes mosaic-sail { from { transform: translate(-6px, 2px) rotate(-5deg); } to { transform: translate(7px, -3px) rotate(5deg); } }
-@keyframes mosaic-flutter { from { transform: translate(-5px, 4px) rotate(-3deg); } to { transform: translate(5px,-6px) rotate(3deg); } }
-@keyframes mosaic-wings { to { transform: scaleX(.63); } }
-@keyframes mosaic-launch { from { transform: translate(-3px, 5px) rotate(3deg); } to { transform: translate(4px, -9px) rotate(7deg); } }
-@keyframes mosaic-flame { to { transform: scaleY(.58); } }
-@keyframes mosaic-walk { from { transform: translateX(-12px); } to { transform: translateX(10px); } }
-@keyframes mosaic-step { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+/* The assembled silhouette stays visible until its local illustration has loaded. */
+.mosaic-picker { margin: 8px 0; gap: 5px; }
+.mosaic-picker strong { font-size: 13px; margin-right: 4px; }
+.mosaic-picker button { padding: 5px 8px; }
+.mosaic-stage { position: relative; isolation: isolate; margin: 13px auto; overflow: hidden; border-radius: 14px; }
+.mosaic-stage .mosaic-board { display: block; margin: 0; }
+.mosaic-scene {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  border: 2px solid #a7bcb1; border-radius: inherit; opacity: 0;
+}
+.mosaic-stage.finished .mosaic-scene.ready { animation: mosaic-reveal .85s ease-out both; }
+.mosaic-landscape { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mosaic-traveller {
+  position: absolute; width: 34%; height: 46%; left: 50%; top: var(--baseline, 74%);
+  transform: translate(-50%, -100%);
+}
+.mosaic-facing, .mosaic-facing img { display: block; width: 100%; height: 100%; }
+.mosaic-facing img { object-fit: contain; object-position: center bottom; transform-origin: 50% 88%; }
+.finished .ready .mosaic-traveller { animation: mosaic-travel var(--trip, 12s) linear .7s infinite; }
+.finished .ready .mosaic-facing { animation: mosaic-turn var(--trip, 12s) linear .7s infinite; }
+.finished .ready img { animation: var(--gesture, mosaic-bob) var(--beat, 2s) ease-in-out infinite; }
+.mosaic-scene[data-motion="crawl"] { --trip: 19s; --gesture: mosaic-step; --beat: .85s; --baseline: 81%; }
+.mosaic-scene[data-motion="hop"] { --gesture: mosaic-hop; --beat: 1.4s; --baseline: 83%; }
+.mosaic-scene[data-motion="leap"] { --gesture: mosaic-leap; --beat: 2.4s; --baseline: 78%; }
+.mosaic-scene[data-motion="hover"] { --gesture: mosaic-hover; --beat: 1.5s; --baseline: 62%; }
+.mosaic-scene[data-motion="swim"] { --gesture: mosaic-swim; --beat: 2.8s; --baseline: 68%; }
+.mosaic-scene[data-motion="sail"] { --gesture: mosaic-rock; --trip: 18s; --baseline: 71%; }
+.mosaic-scene[data-motion="paddle"] { --trip: 15s; --baseline: 73%; }
+.mosaic-scene[data-motion="ride"] { --gesture: mosaic-ride; --beat: .65s; --baseline: 75%; --trip: 10s; }
+.mosaic-scene[data-motion="glide"] { --gesture: mosaic-glide; --trip: 8s; --baseline: 60%; }
+.mosaic-scene[data-motion="float"] { --gesture: mosaic-glide; --trip: 22s; --beat: 5s; --baseline: 68%; }
+.mosaic-scene[data-motion="cruise"] { --gesture: mosaic-rock; --trip: 8s; --beat: 1s; --baseline: 74%; }
+.finished .ready[data-motion="launch"] .mosaic-traveller { animation: mosaic-launch 6s ease-in-out infinite; }
+.finished .ready[data-motion="launch"] .mosaic-facing { animation: none; }
+@keyframes mosaic-reveal { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mosaic-travel { 0%,100% { left: 50%; } 24%,26% { left: 78%; } 74%,76% { left: 22%; } }
+@keyframes mosaic-turn { 0%,24%,76%,100% { transform: scaleX(1); } 26%,74% { transform: scaleX(-1); } }
+@keyframes mosaic-bob { 50% { transform: translateY(-4%) rotate(-2deg); } }
+@keyframes mosaic-step { 45% { transform: translateY(-2%) rotate(2deg); } 75% { transform: rotate(-1deg); } }
+@keyframes mosaic-hop { 0%,70%,100% { transform: none; } 25% { transform: translateY(-35%) rotate(-10deg); } 55% { transform: translateY(-9%) rotate(7deg); } }
+@keyframes mosaic-leap { 0%,100% { transform: translateY(9%) rotate(14deg); } 48% { transform: translateY(-36%) rotate(-12deg); } }
+@keyframes mosaic-hover { 35% { transform: translateY(-14%) rotate(-5deg) scaleX(.93); } 75% { transform: translateY(3%) rotate(4deg); } }
+@keyframes mosaic-swim { 50% { transform: translateY(-12%) rotate(-4deg) scaleX(.96); } }
+@keyframes mosaic-rock { 30% { transform: translateY(-4%) rotate(-3deg); } 75% { transform: rotate(2deg); } }
+@keyframes mosaic-ride { 50% { transform: translateY(-1.5%); } }
+@keyframes mosaic-glide { 50% { transform: translateY(-13%) rotate(-3deg); } }
+@keyframes mosaic-launch { 0%,100% { top: 89%; left: 41%; } 50% { top: 49%; left: 59%; } }
+.mosaic-scene.paused * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
-  .mosaic-board.finished * { animation: none !important; }
+  .mosaic-pause { display: none; }
+  .mosaic-stage.finished .mosaic-scene.ready { opacity: 1; animation: none; }
+  .finished .mosaic-scene * { animation: none !important; }
 }

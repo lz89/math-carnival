@@ -682,3 +682,12 @@ test('Mosaic: either congruent cabin piece fits either rocket opening, once per 
   assert.equal(placeMosaicTile(state, 1, 1), false);
   assert.ok(placeMosaicTile(state, 1, 2));
 });
+
+test('Each mosaic reveals its own locally packaged WebP illustration', () => {
+  const ids = MOSAICS.map(puzzle => puzzle.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ids) {
+    const file = readFileSync(new URL(`../src/assets/mosaic/${id}.webp`, import.meta.url));
+    assert.equal(file.toString('ascii', 8, 12), 'WEBP', id);
+  }
+});
