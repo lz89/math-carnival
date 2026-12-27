@@ -1,4 +1,4 @@
-import { GAMES } from './games/registry.js?v=1.7.0';
+import { GAMES } from './games/registry.js?v=1.8.0';
 import { sfx } from './core/sound.js';
 import { progressStore } from './core/storage.js';
 import { launchConfetti } from './core/confetti.js';
@@ -15,10 +15,10 @@ import { mountBalanceGame } from './games/balanceGame.js?v=1.5.1';
 
 import { mountMosaicGame } from './games/mosaicGame.js?v=1.5.2';
 
-import { mountDeliveryGame } from './games/deliveryGame.js?v=1.7.0';
+import { mountDeliveryDispatch } from './games/deliveryDispatch.js';
 
 const MOUNT_MAP = {
-  delivery: mountDeliveryGame,
+  delivery: mountDeliveryDispatch,
   mosaic: mountMosaicGame,
   balance: mountBalanceGame,
   classifier: mountClassifierGame,

@@ -151,10 +151,10 @@ export const GAMES = [
   {
     id: 'delivery',
     title: '小小送货员',
-    tag: '预测到达时间',
+    tag: '路线与时间调度',
     emoji: '🚚',
     tint: 'linear-gradient(180deg, #e0f3e9 0%, rgba(224,243,233,0) 100%)',
-    rule: '先预测哪辆车先到，再看两车比赛。三场中猜对两场，就能收下印章！',
+    rule: '安排两辆车何时出发、走哪条路。让它们错开窄桥，三单都准时送达就能集章！',
     svg: `<svg viewBox="0 0 110 84" aria-hidden="true">
       <path d="M9 66h90V37" fill="none" stroke="#92b3aa" stroke-width="4" stroke-dasharray="5 4"/>
       <g stroke="#355563" stroke-width="2.8" stroke-linejoin="round">
