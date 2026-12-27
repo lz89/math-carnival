@@ -5,18 +5,20 @@ import { createDeliveryMap, DIRECTIONS, runDelivery } from '../src/logic/deliver
 
 // Search full (cell, cargo) states independently, including passing the shop before pickup.
 function shortestRoute(map) {
-  const queue = [{ x: map.start % map.size, y: Math.floor(map.start / map.size), loaded: map.pickup === null, route: [] }];
+  const queue = [{ x: map.start % map.size, y: Math.floor(map.start / map.size), cargo: 0, route: [] }];
+  const stops = [map.pickup, map.secondPickup].filter(Number.isInteger);
   const seen = new Set();
-  for (const { x, y, loaded, route } of queue) {
+  for (const { x, y, cargo, route } of queue) {
     const cell = y * map.size + x;
-    if (cell === map.goal && loaded) return route;
-    const key = cell + ':' + loaded;
+    if (cell === map.goal && cargo === (1 << stops.length) - 1) return route;
+    const key = cell + ':' + cargo;
     if (seen.has(key)) continue;
     seen.add(key);
     for (const [id, { dx, dy }] of Object.entries(DIRECTIONS)) {
       const nx = x + dx, ny = y + dy, next = ny * map.size + nx;
       if (nx >= 0 && nx < map.size && ny >= 0 && ny < map.size && !map.trees.includes(next)) {
-        queue.push({ x: nx, y: ny, loaded: loaded || next === map.pickup, route: [...route, id] });
+        const index = stops.indexOf(next);
+        queue.push({ x: nx, y: ny, cargo: index < 0 ? cargo : cargo | (1 << index), route: [...route, id] });
       }
     }
   }
@@ -33,7 +35,17 @@ test('Delivery maps: all three orders have a route within budget and accurate sh
       assert.equal(route.length, map.shortest);
       assert.ok(route.length <= map.limit);
       if (level === 2) assert.equal(route.length, map.limit);
-      assert.equal(map.pickup !== null, level === 1);
+      assert.equal(map.pickup !== null, level >= 1);
+      assert.equal(map.secondPickup !== null, level === 2);
+      if (level === 2) {
+        const leg = (start, goal) => shortestRoute({ ...map, start, goal, pickup: null, secondPickup: null }).length;
+        const between = leg(map.pickup, map.secondPickup);
+        const a = leg(map.start, map.pickup) + between + leg(map.secondPickup, map.goal);
+        const b = leg(map.start, map.secondPickup) + between + leg(map.pickup, map.goal);
+        assert.notEqual(a, b);
+        assert.equal(Math.min(a, b), map.limit);
+        assert.ok(map.limit >= 6 && map.limit <= 12);
+      }
       assert.equal(runDelivery(map, route).result, 'delivered');
       variants.add(JSON.stringify(map));
     }
@@ -74,4 +86,13 @@ test('Delivery races change only the wait and cover both winners and a tie', () 
       }
     }
   }
+});
+
+test('Double pickup needs both distinct parcels, in either order, within budget', () => {
+  const map = { size: 3, start: 0, pickup: 1, secondPickup: 3, goal: 4, trees: [], limit: 4 };
+  assert.equal(runDelivery(map, ['right', 'down']).result, 'noParcel');
+  assert.equal(runDelivery(map, ['right', 'left', 'right', 'down']).result, 'noParcel');
+  assert.equal(runDelivery(map, ['right', 'left', 'down', 'right']).result, 'delivered');
+  assert.equal(runDelivery(map, ['down', 'up', 'right', 'down']).result, 'delivered');
+  assert.equal(runDelivery(map, ['down', 'up', 'right', 'down', 'up', 'down']).result, 'tooLong');
 });

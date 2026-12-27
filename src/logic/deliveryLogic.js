@@ -29,6 +29,30 @@ function distances(map, start) {
   return dist;
 }
 
+// Compare both pickup orders on actual roads. Keep trips short enough to program by hand.
+function planDoublePickup(map, cells, fromStart) {
+  const roads = cells.filter(cell => fromStart[cell] >= 0 && cell !== map.start);
+  const from = new Map(roads.map(cell => [cell, distances(map, cell)]));
+  let shortestTrip;
+  for (const first of roads) {
+    for (const second of roads) {
+      const between = from.get(first)[second];
+      if (between < 2) continue;
+      for (const goal of roads) {
+        if (goal === first || goal === second) continue;
+        const viaFirst = fromStart[first] + between + from.get(second)[goal];
+        const viaSecond = fromStart[second] + between + from.get(first)[goal];
+        const shortest = Math.min(viaFirst, viaSecond);
+        if (viaFirst === viaSecond) continue;
+        const trip = { pickup: first, secondPickup: second, goal, shortest, limit: shortest };
+        if (shortest >= 6 && shortest <= 12) return trip;
+        if (!shortestTrip || shortest < shortestTrip.shortest) shortestTrip = trip;
+      }
+    }
+  }
+  return shortestTrip;
+}
+
 export function createDeliveryMap(level, rng = Math.random) {
   const size = level === 0 ? 4 : 5;
   const cells = Array.from({ length: size ** 2 }, (_, i) => i);
@@ -37,7 +61,7 @@ export function createDeliveryMap(level, rng = Math.random) {
     [cells[i], cells[j]] = [cells[j], cells[i]];
   }
   const start = cells[0];
-  const map = { size, start, trees: [], pickup: null, goal: null, shortest: 0, limit: 0 };
+  const map = { size, start, trees: [], pickup: null, secondPickup: null, goal: null, shortest: 0, limit: 0 };
   // Only plant a tree if the park's remaining roads are still connected.
   const treeCount = [2, 4, 6][level];
   for (const candidate of cells.slice(1)) {
@@ -47,31 +71,30 @@ export function createDeliveryMap(level, rng = Math.random) {
     if (map.trees.length === treeCount) break;
   }
   const fromStart = distances(map, start);
+  if (level === 2) return { ...map, ...planDoublePickup(map, cells, fromStart) };
   if (level === 1) map.pickup = cells.find(c => fromStart[c] >= 2);
   const fromLoad = map.pickup === null ? fromStart : distances(map, map.pickup);
-  const goals = cells.filter(c => c !== start && fromLoad[c] >= (level === 0 ? 3 : 2));
-  // The last order uses one of the longest routes so the step budget matters.
-  map.goal = level === 2 ? goals.reduce((a, b) => fromLoad[a] >= fromLoad[b] ? a : b) : goals[0];
+  map.goal = cells.find(c => c !== start && fromLoad[c] >= (level === 0 ? 3 : 2));
   map.shortest = fromLoad[map.goal] + (map.pickup === null ? 0 : fromStart[map.pickup]);
-  map.limit = level === 2 ? map.shortest : map.shortest + 6;
+  map.limit = map.shortest + (level === 0 ? 6 : 3);
   return map;
 }
 
 export function runDelivery(map, route) {
   let cell = map.start;
-  let loaded = map.pickup === null;
+  const remaining = new Set([map.pickup, map.secondPickup].filter(Number.isInteger));
   const steps = [];
   for (const direction of route) {
     const next = deliveryNeighbor(map.size, cell, direction);
     const error = next === null ? 'edge' : map.trees.includes(next) ? 'tree' : null;
     if (!error) {
       cell = next;
-      if (cell === map.pickup) loaded = true;
+      remaining.delete(cell);
     }
-    steps.push({ cell, loaded, error });
+    steps.push({ cell, loaded: remaining.size === 0, error });
     if (error) return { steps, result: error };
   }
-  if (!loaded) return { steps, result: 'noParcel' };
+  if (remaining.size) return { steps, result: 'noParcel' };
   if (cell !== map.goal) return { steps, result: 'notAtGoal' };
   return { steps, result: route.length > map.limit ? 'tooLong' : 'delivered' };
 }

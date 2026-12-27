@@ -1,151 +1,160 @@
 import { h, createSvgFromStatic } from '../core/dom.js';
-import { createDeliveryRaces, raceFrame, raceTimes } from '../logic/deliveryRace.js';
-import { mountDeliveryPractice } from './deliveryPractice.js';
+import { createDeliveryMap, DIRECTIONS, runDelivery } from '../logic/deliveryLogic.js?v=1.11.0';
 
-const choices = { bridge: '小桥车先到', river: '河边车先到', tie: '同时到达' };
-const names = { bridge: '小桥车', river: '河边车' };
-const colors = { bridge: '#d67538', river: '#347986' };
-function truck(color) {
-  return `<g stroke="#324958" stroke-width="1.6" stroke-linejoin="round">
-    <rect x="-13" y="-12" width="15" height="11" rx="2" fill="${color}"/>
-    <path d="M2-9h6l5 5v4H2z" fill="${color}"/><path d="M4-7h3l3 4H4z" fill="#e2f8f6"/>
-    <circle cx="-8" cy="0" r="2.8" fill="#3c4754"/><circle cx="8" cy="0" r="2.8" fill="#3c4754"/></g>`;
+const art = {
+  truck: '<path fill="#ffcb55" d="M5 13h24v20H5z"/><path fill="#ea7955" d="M29 18h8l7 10v5H29z"/><path fill="#d8f5f2" d="M32 21h4l4 6h-8z"/><path d="M9 18h12m-12 5h8" stroke="#ba843d"/><circle cx="13" cy="34" r="4" fill="#526777"/><circle cx="36" cy="34" r="4" fill="#526777"/>',
+  tree: '<path fill="#a47950" d="M21 25h6v16h-6z"/><path fill="#71a77a" d="M10 29q-7-7 1-14 0-8 8-8 6-8 13-1 9 0 8 9 8 10-1 15-7 3-14-1-8 5-15 0z"/>',
+  goal: '<path fill="#fff3d1" d="M8 19h32v22H8z"/><path fill="#f19777" d="M5 19l7-12h24l7 12v4H5z"/><path d="M17 9l-3 11m13-11v11m5-11 3 11" stroke="#fff1cc" stroke-width="4"/><path fill="#74a89e" d="M13 28h22v10H13z"/>',
+  pickup: '<path fill="#e2a76b" d="M5 15l19-8 19 8v21l-19 8-19-9z"/><path fill="#f6ce87" d="M5 15l19 8 19-8-19-8z"/><path d="M24 23v20m-9-32 18 8v8" fill="none"/>',
+};
+
+function icon(name) {
+  return createSvgFromStatic(`<svg viewBox="0 0 48 48" aria-hidden="true"><g stroke="#355563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${art[name]}</g></svg>`);
 }
 
-function drawMap(race) {
-  const unit = 260 / race.steps;
-  const endY = 74 + race.depth * unit;
-  const segment = (x,y) => `<circle cx="${x}" cy="${y}" r="2.3" fill="#fdf6df"/>`;
-  const markers = [];
-  for (let i = 0; i <= race.steps; i++) {
-    markers.push(segment(45 + i * unit, 50), segment(45 + i * unit, endY));
-  }
-  for (let i = 0; i < race.depth; i++) {
-    markers.push(segment(45, 74 + i * unit), segment(305, 74 + i * unit));
-  }
-  // Coordinates are in road units; the same scale drives the animated trucks.
-  const board = createSvgFromStatic(`<svg class="race-map" viewBox="0 0 350 ${endY + 20}" role="img" aria-label="两辆车从同一配送站出发，沿小桥路或河边路前往同一家店">
-    <rect width="350" height="${endY + 20}" rx="13" fill="#eaf2db"/>
-    <path d="M${45+race.stop*unit+15} 0q-25 46-20 91t-19 ${endY}" fill="none" stroke="#a7dbe0" stroke-width="40"/>
-    <path d="M45 50H305" fill="none" stroke="#bd865d" stroke-width="10" stroke-linecap="round"/>
-    <path d="M45 74V${endY}H305V74" fill="none" stroke="#699c9a" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
-    <rect x="${45+race.stop*unit-13}" y="42" width="26" height="16" rx="3" fill="#c39364" stroke="#7b604c"/>
-    ${markers.join('')}
-    <g fill="#35575a" font-family="sans-serif" text-anchor="middle" font-size="13" font-weight="700"><text x="45" y="19">配送站</text><text x="305" y="19">小店</text></g>
-    <g class="race-truck-bridge">${truck(colors.bridge)}</g><g class="race-truck-river">${truck(colors.river)}</g>
-    </svg>`);
-  const bridge = board.querySelector('.race-truck-bridge');
-  const river = board.querySelector('.race-truck-river');
-  return { board, position(frame) {
-    bridge.setAttribute('transform', `translate(${45 + frame.bridgeX * unit} 50)`);
-    river.setAttribute('transform', `translate(${45 + frame.riverX * unit} ${74 + frame.riverY * unit})`);
-  }};
-}
+const orders = ['送到小店', '先取再送', '双份包裹'];
+const messages = {
+  edge: '这一步会开出地图。', tree: '这一步前面有树，得绕过去。',
+  noParcel: '地图上还有纸箱。让小车经过每个纸箱，取齐后再停在小店。',
+  notAtGoal: '箭头用完了，小车还没停在店门口。',
+};
 
-export function mountDeliveryGame(container, context) {
-  const { sfx, onPass, isModalOpen } = context;
-  const root = h('section', { className: 'delivery-station race-station' });
+export function mountDeliveryGame(container, { sfx, showModal, onPass, isModalOpen }) {
+  let level = 0;
+  let map, route, cursor, selected, timer, phase;
+  const title = h('span', { className: 'delivery-ticket' });
+  const instruction = h('h3');
+  const board = h('div', { className: 'delivery-map', role: 'img' });
+  const truck = h('div', { className: 'delivery-truck' }, icon('truck'));
+  const status = h('p', { className: 'delivery-status', role: 'status' });
+  const meter = h('strong');
+  const strip = h('div', { className: 'delivery-strip', role: 'group', 'aria-label': '我的行车指令' });
+  const button = (label, style, fn) => h('button', { type: 'button', className: style, onClick: fn }, label);
+  const arrows = Object.entries(DIRECTIONS).map(([id, d]) => {
+    const key = button(d.arrow, 'delivery-arrow', () => add(id));
+    key.setAttribute('aria-label', '向' + d.name + '一格');
+    return key;
+  });
+  const remove = button('删一步', 'btn btn-ghost', () => {
+    route.splice(selected ?? route.length - 1, 1);
+    edit();
+  });
+  const clear = button('清空', 'btn btn-ghost', () => { route = []; edit(); });
+  const go = button('出发', 'btn btn-primary', () => {
+    if (phase === 'done') return newMap(level === 2 ? 0 : level + 1);
+    if (phase === 'edit' && route.length) play();
+  });
+  const root = h('section', { className: 'delivery-station' },
+    h('header', {}, h('h2', {}, '小小送货员'), title),
+    instruction, board,
+    h('div', { className: 'delivery-legend' }, ...[['truck','起点'],['tree','不能走'],['pickup','取货处'],['goal','小店']].map(([id,text]) =>
+      h('span', { className: 'legend-' + id }, icon(id), text))),
+    h('div', { className: 'delivery-program' },
+      h('div', { className: 'delivery-program-head' }, h('b', {}, '我的路线'), meter),
+      strip, h('div', { className: 'delivery-keys' }, ...arrows),
+      h('div', { className: 'delivery-actions' }, remove, clear, go), status));
   container.append(root);
-  let races, round, score, phase, animation, practiceCleanup, award;
-  function restart() {
-    cancelAnimationFrame(animation);
-    races = createDeliveryRaces(); round = 0; score = 0; award = null;
-    showRound();
+
+  function position(cell) {
+    truck.style.transform = `translate(${cell % map.size * 100}%, ${Math.floor(cell / map.size) * 100}%)`;
   }
-  function practice() {
-    root.hidden = true;
-    practiceCleanup = mountDeliveryPractice(container, context, () => {
-      practiceCleanup(); practiceCleanup = null;
-      root.hidden = false;
-      root.querySelector('.race-choices button').focus();
+  function edit(message = '每个箭头走一格。点路线里的箭头，可以换掉它。') {
+    selected = null;
+    cursor = -1;
+    position(map.start);
+    board.querySelectorAll('.visited').forEach(c => c.classList.remove('visited'));
+    status.textContent = message;
+    controls();
+  }
+  function newMap(index) {
+    clearTimeout(timer);
+    level = index;
+    phase = 'edit';
+    route = [];
+    map = createDeliveryMap(level);
+    title.textContent = `第 ${level + 1} / 3 单 · ${orders[level]}`;
+    instruction.textContent = [ '包裹已装车，绕开树，开到小店。', '先到纸箱处取货，再把车停在小店。', `两个纸箱都要取，先去哪一个？用 ${map.limit} 步取齐，再停到小店。` ][level];
+    board.style.setProperty('--delivery-size', map.size);
+    const cells = Array.from({ length: map.size ** 2 }, (_, cell) => {
+      const place = map.trees.includes(cell) ? 'tree' : cell === map.goal ? 'goal' : (cell === map.pickup || cell === map.secondPickup) ? 'pickup' : null;
+      return h('div', { className: 'delivery-cell ' + (place || 'street') }, place ? icon(place) : cell === map.start ? '起' : '');
     });
+    const location = c => `第${Math.floor(c / map.size) + 1}行第${c % map.size + 1}列`;
+    board.setAttribute('aria-label', `${map.size}行${map.size}列。从${location(map.start)}出发。小店在${location(map.goal)}。${map.pickup === null ? '' : '取货处在' + [map.pickup, map.secondPickup].filter(Number.isInteger).map(location).join('和') + '。'}树在${map.trees.map(location).join('、')}。`);
+    board.replaceChildren(...cells, truck);
+    root.querySelector('.legend-pickup').hidden = map.pickup === null;
+    edit();
   }
-  function showRound() {
-    phase = 'predict';
-    const race = races[round];
-    const { bridge, river, winner } = raceTimes(race);
-    const { board, position } = drawMap(race);
-    const clock = h('strong', { className: 'race-clock' }, '0 秒');
-    const statuses = {};
-    function routeCard(id, description) {
-      const status = h('strong', { className: 'race-car-status' }, '准备');
-      statuses[id] = status;
-      return h('div', { className: 'race-card', dataset: { car: id } },
-        h('div', {}, h('b', {}, names[id]), status), h('span', {}, description));
-    }
-    const instructions = round === 0 ? '两辆车每步都走 1 秒。算上等桥的时间，谁先到店？' :
-      `还是这两条路。等桥从 ${races[round-1].wait} 秒变成 ${race.wait} 秒，谁先到？`;
-    const feedback = h('div', { className: 'race-feedback', role: 'status' });
-    const choicesRow = h('div', { className: 'race-choices' });
-    const actions = h('div', { className: 'race-next' });
-    const warmup = h('button', { type: 'button', className: 'btn btn-ghost btn-sm', onClick: practice }, '练习排箭头');
-    function update(t) {
-      const frame = raceFrame(race, t);
-      position(frame);
-      clock.textContent = `${Math.floor(t)} 秒`;
-      statuses.bridge.textContent = frame.bridgeArrived ? '已到店' : frame.waitLeft ? `等桥 · ${frame.waitLeft} 秒` : '行驶中';
-      statuses.river.textContent = frame.riverArrived ? '已到店' : '行驶中';
-    }
-    function predict(pick) {
-      if (phase !== 'predict') return;
-      phase = 'race';
-      warmup.disabled = true;
-      sfx.click();
-      for (const btn of choicesRow.children) {
-        btn.disabled = true;
-        btn.setAttribute('aria-pressed', String(btn.dataset.pick === pick));
-      }
-      feedback.textContent = `你预测：${choices[pick]}。两辆车出发啦！`;
-      let last = performance.now(), elapsed = 0;
-      const duration = Math.max(bridge, river);
-      function tick(now) {
-        if (!isModalOpen() && !document.hidden) elapsed += Math.max(0, Math.min(now - last, 100)) / 1000;
-        last = now;
-        update(Math.min(elapsed, duration));
-        if (elapsed < duration) animation = requestAnimationFrame(tick);
-        else finish(pick);
-      }
-      update(0);
-      animation = requestAnimationFrame(tick);
-    }
-    function finish(pick) {
-      phase = 'result';
-      const correct = pick === winner;
-      if (correct) { score++; sfx.correct(); } else sfx.tick();
-      feedback.dataset.result = correct ? 'correct' : 'wrong';
-      const result = h('strong', {}, `${correct ? '猜对啦！' : '这次猜错了。'}${choices[winner]}。`);
-      feedback.replaceChildren(result,
-        h('div', {}, `小桥车：走 ${race.steps} 秒 + 等 ${race.wait} 秒 = ${bridge} 秒`),
-        h('div', {}, `河边车：走 ${river} 秒，不用等。`));
-      const final = round === races.length - 1;
-      let label = '换个条件，再比一次';
-      if (final) {
-        const note = `三场预测答对 ${score} 场`;
-        feedback.append(h('div', {}, score >= 2 ? note + '，获得送货员印章！' : note + '。再试一组，猜对两场就能集章。'));
-        if (score >= 2) award = onPass({ summary: note + '，你会比较走路和等桥的总用时啦！', bestNote: note, score, deferModal: true, onReplay: restart });
-        label = award ? '查看印章' : '再比一组';
-      }
-      const next = h('button', { type: 'button', className: 'btn btn-primary', onClick: () => {
-        if (!final) { round++; showRound(); root.querySelector('.race-choices button').focus(); }
-        else if (award) award();
-        else restart();
-      } }, label);
-      actions.append(next);
-      next.focus({ preventScroll: true });
-    }
-    for (const [id, label] of Object.entries(choices)) choicesRow.append(h('button', {
-      type: 'button', className: 'btn btn-primary', dataset: { pick: id }, 'aria-pressed': 'false', onClick: () => predict(id),
-    }, label));
-    position(raceFrame(race, 0));
-    root.replaceChildren(
-      h('header', {}, h('h2', {}, '小小送货员'), warmup),
-      h('div', { className: 'race-caption' }, h('strong', {}, `第 ${round+1} / 3 场`), clock),
-      board, h('div', { className: 'race-cards' },
-        routeCard('bridge', `走 ${race.steps} 步 · 等桥 ${race.wait} 秒`),
-        routeCard('river', `走 ${river} 步 · 不用等`)),
-      h('h3', {}, instructions), choicesRow, feedback, actions,
-    );
+  function add(id) {
+    if (phase !== 'edit') return;
+    if (selected !== null) route[selected] = id;
+    else if (route.length < map.limit) route.push(id);
+    edit();
+    sfx.click();
   }
-  restart();
-  return () => { cancelAnimationFrame(animation); practiceCleanup?.(); root.remove(); };
+  function controls() {
+    const editing = phase === 'edit';
+    meter.textContent = `${route.length} / ${map.limit} 步`;
+    strip.replaceChildren(...route.map((id, i) => {
+      const key = button(DIRECTIONS[id].arrow, 'delivery-step', () => {
+        selected = selected === i ? null : i;
+        status.textContent = selected === null ? '继续添加箭头吧。' : `正在改第 ${i + 1} 步。点方向键替换，或点「删一步」。`;
+        controls();
+        strip.children[i].focus({ preventScroll: true });
+      });
+      key.disabled = !editing;
+      key.setAttribute('aria-label', `第 ${i + 1} 步：向${DIRECTIONS[id].name}`);
+      key.setAttribute('aria-pressed', String(selected === i));
+      key.classList.toggle('current', cursor === i);
+      return key;
+    }));
+    for (const key of arrows) key.disabled = !editing || (selected === null && route.length >= map.limit);
+    remove.disabled = clear.disabled = !editing || route.length === 0;
+    go.disabled = phase === 'running' || !route.length;
+    go.textContent = phase === 'done' ? (level === 2 ? '再送一轮' : '接下一单') : '出发';
+  }
+  function play() {
+    const run = runDelivery(map, route);
+    phase = 'running';
+    cursor = -1;
+    board.querySelectorAll('.visited').forEach(c => c.classList.remove('visited'));
+    position(map.start);
+    status.textContent = '小车出发啦！';
+    controls();
+    function step() {
+      if (isModalOpen()) { timer = setTimeout(step, 250); return; }
+      if (cursor + 1 === run.steps.length) {
+        if (run.result === 'delivered') {
+          phase = 'done';
+          controls();
+          status.textContent = '送到了！包裹交给店主啦。';
+          if (level === 2) onPass({ summary: `三单都送到了，最后一单只走了 ${map.shortest} 步！`, bestNote: '三单送达 · 找到最短路线', onReplay: () => newMap(0) });
+          else { sfx.correct(); go.focus({ preventScroll: true }); }
+        } else {
+          phase = 'edit';
+          const failed = run.result === 'tree' || run.result === 'edge';
+          selected = failed ? cursor : null;
+          status.textContent = level === 2 && run.result === 'notAtGoal' && route.length === map.limit
+            ? '步数用完了，还没到小店。试试先去另一个纸箱，或找一条更短的路。'
+            : (failed ? `第 ${cursor + 1} 步：` : '') + messages[run.result];
+          controls();
+          sfx.wrong();
+          showModal({ badge: '🚚', title: '路线要改一改', desc: status.textContent,
+            actions: [{ label: '回去改路线', className: 'btn-primary' }] });
+        }
+        return;
+      }
+      const frame = run.steps[++cursor];
+      position(frame.cell);
+      const tile = board.children[frame.cell];
+      const collected = !frame.error && tile.matches('.pickup:not(.visited)');
+      tile.classList.add('visited');
+      status.textContent = collected ? (frame.loaded ? '包裹取齐了，去小店！' : '拿到一个包裹，还有一个！') : `第 ${cursor + 1} 步：向${DIRECTIONS[route[cursor]].name}。`;
+      controls();
+      timer = setTimeout(step, 450);
+    }
+    timer = setTimeout(step, 320);
+  }
+  newMap(0);
+  return () => { clearTimeout(timer); root.remove(); };
 }
