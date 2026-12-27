@@ -8,7 +8,7 @@ import {
   getActiveDetectiveCase,
   selectStandard,
   placeItemInBin,
-} from '../logic/classifierLogic.js';
+} from '../logic/classifierLogic.js?v=1.1.1';
 
 const DRAG_MIME = 'application/x-classifier-item';
 

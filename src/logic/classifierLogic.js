@@ -1,4 +1,4 @@
-import { extraThemes } from './classifierThemes.js';
+import { extraThemes } from './classifierThemes.js?v=1.1.1';
 
 // Pure logic for Game 1: 火眼分类师 (Sharp-Eyed Classifier)
 // 4 Progressive Difficulty Tiers inspired by elementary math classification pedagogy:

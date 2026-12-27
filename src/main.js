@@ -4,7 +4,7 @@ import { progressStore } from './core/storage.js';
 import { launchConfetti } from './core/confetti.js';
 import { h, clearEl, createSvgFromStatic } from './core/dom.js';
 
-import { mountClassifierGame } from './games/classifierGame.js';
+import { mountClassifierGame } from './games/classifierGame.js?v=1.1.1';
 import { mountTowerGame } from './games/towerGame.js';
 import { mountHanoiGame } from './games/hanoiGame.js';
 import { mountMathGame } from './games/mathGame.js';
