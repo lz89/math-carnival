@@ -2236,7 +2236,7 @@ body {
 .race-feedback[data-result="wrong"] { background: #fff0d8; }
 
 .dispatch-station[hidden] { display: none; }
-.dispatch-map { display: block; width: 100%; max-height: 185px; background: #e9efda; border-radius: 12px; }
+.dispatch-map { display: block; width: 100%; max-height: 250px; background: #e9efda; border-radius: 12px; }
 .dispatch-rule { margin: 10px 0; font-size: 15px; }
 .dispatch-roads { padding: 9px 12px; border-radius: 10px; background: #eff1df; line-height: 1.55; font-size: 14px; }
 .dispatch-roads strong { color: #8c452d; }

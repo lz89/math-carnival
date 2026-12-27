@@ -15,7 +15,7 @@ import { mountBalanceGame } from './games/balanceGame.js?v=1.5.1';
 
 import { mountMosaicGame } from './games/mosaicGame.js?v=1.5.2';
 
-import { mountDeliveryDispatch } from './games/deliveryDispatch.js';
+import { mountDeliveryDispatch } from './games/deliveryDispatch.js?v=1.8.1';
 
 const MOUNT_MAP = {
   delivery: mountDeliveryDispatch,

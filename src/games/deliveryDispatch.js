@@ -12,16 +12,41 @@ function dispatchBoard(mission) {
   const truck = i => `<g class="dispatch-truck"><g transform="scale(${i ? -1 : 1} 1)" stroke="#344752" stroke-linejoin="round" stroke-width="1.5">
     <rect x="-14" y="-13" width="16" height="12" rx="2" fill="${inks[i]}"/><path d="M2-10h6l5 6v4H2z" fill="${inks[i]}"/>
     <path d="M4-8h3l3 4H4z" fill="#e3f2ef"/><circle cx="-9" r="2.7" fill="#374457"/><circle cx="8" r="2.7" fill="#374457"/></g></g>`;
-  const board = createSvgFromStatic(`<svg class="dispatch-map" viewBox="0 0 360 138" role="img" aria-label="两辆车从河的两岸出发，橙车向右，蓝车向左，中间共用一座窄桥。">
-    <rect width="360" height="138" rx="12" fill="#e9efda"/><path d="M158 0q27 37 6 78t-4 60h41q-11-39 8-68t-3-70" fill="#a5d5d9"/>
-    ${mission.detour ? '<path d="M26 51l39 59h230l39-59" fill="none" stroke="#829c88" stroke-width="10" stroke-linejoin="round"/><text x="177" y="129" text-anchor="middle" fill="#394d46" font-size="11">河岸路</text>' : ''}
+  const approach = `到桥 ${mission.approach} 分钟`;
+  const crossing = `过桥 ${CROSSING} 分钟`;
+  const exit = `到店 ${mission.exit} 分钟`;
+  const detour = mission.detour ? `河岸路全程 ${mission.detour} 分钟` : '';
+  // Columns sit over the three road segments. The blue truck reads right to left.
+  const timeRow = (car, y, labels) => {
+    const blue = car === 1;
+    return `<g class="dispatch-time-row" transform="translate(0 ${y})">
+      <path d="${blue ? 'M357 0H12L2 10l10 10h345z' : 'M3 0h345l10 10-10 10H3z'}" fill="${blue ? '#e1f0f2' : '#fff1da'}"/>
+      <g text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="${blue ? '#275b71' : '#84451d'}">
+        <text x="${blue ? 335 : 25}" y="15" font-size="11">${blue ? '← 蓝车' : '橙车 →'}</text>
+        ${labels.map((label,i) => `<text x="${[84,180,276][i]}" y="15">${label}</text>`).join('')}
+      </g></g>`;
+  };
+  const height = mission.detour ? 187 : 134;
+  const board = createSvgFromStatic(`<svg class="dispatch-map" viewBox="0 0 360 ${height}" role="img"
+    aria-label="橙车向右，蓝车向左。两辆车都是先${approach}，再${crossing}，最后${exit}。${detour}">
+    <rect width="360" height="${height}" rx="12" fill="#e9efda"/>
+    <path d="M158 0q27 37 6 78t-4 110h41q-11-42 8-90t-3-98" fill="#a5d5d9"/>
+    ${timeRow(0, 4, [approach, crossing, exit])}
+    ${timeRow(1, 27, [exit, crossing, approach])}
+    <g fill="none" stroke="#839889" stroke-width="1.2">
+      <path d="M26 51v5h117v-5m0 0v5h74v-5m0 0v5h117v-5"/>
+      <path d="M84 56v34m96-34v34m96-34v34" stroke-dasharray="2 3"/>
+    </g>
+    <g transform="translate(0 51)">
+    ${mission.detour ? `<path d="M26 51l39 59h230l39-59" fill="none" stroke="#829c88" stroke-width="10" stroke-linejoin="round"/>
+      <text x="180" y="130" text-anchor="middle" font-size="13" font-weight="bold" fill="#394d46">${detour}</text>` : ''}
     <path d="M24 51H336" stroke="#bbaa89" stroke-width="13" stroke-linecap="round"/>
     <rect x="143" y="43" width="74" height="16" rx="2" fill="#cfa572" stroke="#876546" stroke-width="2"/>
     <path d="M150 44v14m10-14v14m10-14v14m10-14v14m10-14v14m10-14v14m10-14v14" stroke="#a57e55"/>
     <g font-size="12" font-family="sans-serif" font-weight="bold" text-anchor="middle" fill="#415855">
-    <text x="30" y="19">${mission.orders[1].name}</text><text x="330" y="19">${mission.orders[0].name}</text>
-    <text class="bridge-sign" x="180" y="29">窄桥</text></g>
-    ${truck(0)}${truck(1)}</svg>`);
+    <text x="30" y="26">${mission.orders[1].name}</text><text x="330" y="26">${mission.orders[0].name}</text>
+    <text class="bridge-sign" x="180" y="28" stroke="#c2e4df" stroke-width="4" paint-order="stroke">窄桥</text></g>
+    ${truck(0)}${truck(1)}</g></svg>`);
   const markers = [...board.querySelectorAll('.dispatch-truck')];
   const sign = board.querySelector('.bridge-sign');
   function draw(trips, time) {
@@ -173,9 +198,8 @@ export function mountDeliveryDispatch(container, context) {
       h('header', {}, h('h2', {}, '小小送货员'), race),
       h('div', { className:'race-caption' }, h('strong',{},`第 ${level+1} / 3 单 · ${titles[level]}`),clock),
       board, h('p',{className:'dispatch-rule'}, '两车从河的两岸互送包裹。窄桥一次只能过一辆，前车下桥，后车就能上桥。'),
-      h('div',{className:'dispatch-roads'},h('div',{},`窄桥：到桥 ${m.approach} 分 ＋ 过桥 ${CROSSING} 分 ＋ 到店 ${m.exit} 分`),
-        m.detour ? h('div',{},`河岸路：从出发到店共 ${m.detour} 分，不用过桥。`) : null,
-        m.closure ? h('strong',{},`施工：第 ${m.closure[0]} 分钟封桥，第 ${m.closure[1]} 分钟重新开放。`) : null),
+      ...(m.closure ? [h('div',{className:'dispatch-roads'},
+        h('strong',{},`施工：第 ${m.closure[0]} 分钟封桥，第 ${m.closure[1]} 分钟重新开放。`))] : []),
       h('div',{className:'dispatch-orders'},...planCards),
       h('details',{className:'dispatch-planner'},h('summary',{},'看我的时间条'),
         h('p',{},'从第 0 分钟读起，每一列看同一分钟。上下都是“桥”，两辆车就会抢桥。'), timetable),
