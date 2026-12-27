@@ -2211,3 +2211,26 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .delivery-truck { transition: none; }
 }
+
+/* Compare two deliveries on the same clock. */
+.race-station[hidden] { display: none; }
+.race-caption, .race-card > div {
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+}
+.race-caption { margin: 14px 0 6px; font-size: 14px; }
+.race-clock { background: #e4eee5; padding: 4px 10px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+.race-map { width: 100%; max-height: 265px; display: block; margin: auto; border-radius: 13px; background: #eaf2db; }
+.race-cards { margin: 10px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.race-card { padding: 9px; border-radius: 10px; border-left: 5px solid #d67538; background: #fff0dc; }
+.race-card[data-car="river"] { border-color: #347986; background: #e3f1ef; }
+.race-card > div { flex-wrap: wrap; }
+.race-card > span { display: block; margin-top: 4px; font-size: 14px; }
+.race-car-status { font-size: 12px; }
+.race-choices, .race-next { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
+.race-choices button, .race-next button { min-height: 44px; }
+.race-choices .btn { font-size: 15px; padding: 7px 10px; }
+.race-choices button:disabled { opacity: .52; cursor: default; }
+.race-choices button[aria-pressed="true"] { opacity: 1; outline: 2px solid #284955; outline-offset: 1px; }
+.race-feedback:not(:empty) { text-align: center; line-height: 1.6; margin: 14px 0 8px; }
+.race-feedback[data-result] { border-radius: 10px; padding: 8px; background: #e4f1e2; }
+.race-feedback[data-result="wrong"] { background: #fff0d8; }
