@@ -17,7 +17,7 @@ import { mountMosaicGame } from './games/mosaicGame.js?v=1.5.2';
 
 import { mountDeliveryDispatch } from './games/deliveryDispatch.js?v=1.8.1';
 
-import { mountBrickGame } from './games/brickGame.js?v=1.10.0';
+import { mountBrickGame } from './games/brickGame.js?v=1.10.1';
 
 const MOUNT_MAP = {
   bricks: mountBrickGame,

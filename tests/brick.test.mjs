@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BRICKS, createBrickRound, selectBrick, layBrick, readyToCheck, checkBridge } from '../src/logic/brickLogic.js';
+import { BRICKS, createBrickRound, selectBrick, layBrick, resetBrickRepair, readyToCheck, checkBridge } from '../src/logic/brickLogic.js';
 
 function randomFrom(seed) {
   return () => (seed = (1664525 * seed + 1013904223) >>> 0) / 2 ** 32;
@@ -88,4 +88,29 @@ test('The opening bridge can extend left, right or both ways', () => {
     ends.add([given[0] === null, given.at(-1) === null].join('/'));
   }
   assert.deepEqual(ends, new Set(['true/false', 'false/true', 'true/true']));
+});
+
+test('Reset restores the same repair puzzle after a selection or a failed check', () => {
+  const round = createBrickRound(2, randomFrom(34));
+  const original = structuredClone(round);
+  const broken = round.given.findIndex((id, i) => id !== round.answer[i]);
+  const other = (broken + 1) % round.board.length;
+
+  selectBrick(round, other);
+  assert.ok(resetBrickRepair(round));
+  assert.deepEqual(round, original);
+
+  selectBrick(round, other);
+  layBrick(round, round.choices.find(id => id !== round.given[other]));
+  assert.ok(readyToCheck(round));
+  assert.equal(checkBridge(round), false);
+  assert.ok(resetBrickRepair(round));
+  assert.deepEqual(round, original);
+  assert.equal(readyToCheck(round), false);
+
+  selectBrick(round, broken);
+  layBrick(round, round.answer[broken]);
+  assert.ok(checkBridge(round));
+  assert.equal(resetBrickRepair(round), false);
+  assert.ok(round.complete);
 });

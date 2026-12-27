@@ -66,6 +66,14 @@ export function layBrick(state, id) {
   return true;
 }
 
+export function resetBrickRepair(state) {
+  if (state.level !== 2 || state.complete) return false;
+  state.board = [...state.given];
+  state.repair = null;
+  state.selected = null;
+  return true;
+}
+
 export function readyToCheck(state) {
   return !state.complete && (state.level === 2 ? state.repair !== null : !state.board.includes(null));
 }

@@ -1,5 +1,5 @@
 import { h, createSvgFromStatic } from '../core/dom.js';
-import { createBrickRound, selectBrick, layBrick, readyToCheck, checkBridge } from '../logic/brickLogic.js?v=1.10.0';
+import { createBrickRound, selectBrick, layBrick, resetBrickRepair, readyToCheck, checkBridge } from '../logic/brickLogic.js?v=1.10.1';
 
 const motifs = {
   sun: ['太阳', '#ffd36b', '#86541e', '<circle cx="16" cy="16" r="6"/><path d="M16 2v4m0 20v4M2 16h4m20 0h4M6 6l3 3m14 14 3 3M6 26l3-3M23 9l3-3" fill="none" stroke-width="2.5"/>'],
@@ -86,6 +86,18 @@ export function mountBrickGame(container, { sfx, onPass, showModal }) {
           if (layBrick(state, id)) { sfx.pop(); refresh(); }
         },
       }, icon(id), motifs[id][0])));
+    function resetBridge() {
+      if (!resetBrickRepair(state)) return;
+      board.classList.remove('brick-grouped');
+      hint.hidden = false;
+      refresh();
+      status.textContent = '砖块都回到原位了。再找找，哪一块和别组不一样？';
+      tiles[0].focus();
+    }
+    const resetLabel = '重置这座桥';
+    const reset = level === 2 ? h('button', {
+      type: 'button', className: 'btn btn-sm btn-ghost', onClick: resetBridge,
+    }, resetLabel) : null;
     const check = h('button', { type: 'button', className: 'btn btn-primary', onClick: () => {
       if (state.complete) {
         if (level === tasks.length - 1) openAward?.();
@@ -99,12 +111,14 @@ export function mountBrickGame(container, { sfx, onPass, showModal }) {
           '桥上的花纹还没接上。把完整的一组念出来，再看看你补的两块能不能接上。';
         status.textContent = message;
         sfx.wrong();
-        showModal({ badge: '🧱', title: '再看看这座桥', desc: message,
-          actions: [{ label: '回去改一改', className: 'btn-primary' }] });
+        const actions = [{ label: '回去改一改', className: 'btn-primary' }];
+        if (reset) actions.push({ label: resetLabel, onClick: resetBridge });
+        showModal({ badge: '🧱', title: '再看看这座桥', desc: message, actions });
         return;
       }
       refresh();
       hint.hidden = true; rack.hidden = true;
+      if (reset) reset.hidden = true;
       scene.classList.add('crossed');
       board.classList.add('brick-grouped');
       status.textContent = `铺好了！每 ${state.unit.length} 块一组：${state.unit.map(id => motifs[id][0]).join('、')}。小兔过桥啦！`;
@@ -134,7 +148,7 @@ export function mountBrickGame(container, { sfx, onPass, showModal }) {
     }
     root.replaceChildren(h('header', {}, h('h2', {}, '彩砖铺路队'), h('b', {}, `第 ${level+1} / 3 座桥`)),
       h('h3', { className: 'brick-title', tabIndex: -1 }, title), h('p', { className: 'brick-prompt' }, prompt),
-      scene, status, rack, h('div', { className: 'brick-actions' }, hint, check));
+      scene, status, rack, h('div', { className: 'brick-actions' }, hint, reset, check));
     refresh();
   }
   start(0);
