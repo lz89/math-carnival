@@ -1,3 +1,5 @@
+import { extraThemes } from './classifierThemes.js';
+
 // Pure logic for Game 1: 火眼分类师 (Sharp-Eyed Classifier)
 // 4 Progressive Difficulty Tiers inspired by elementary math classification pedagogy:
 // Level 1 (入门): Single-attribute sorting (生活百宝箱 4类 / 动物大百科 双标准)
@@ -15,44 +17,25 @@ export function shuffleArray(arr, rng = Math.random) {
 }
 
 function generateMathExpressionItems(rng) {
-  // Build balanced pool across (+ / -), (odd / even), and (<=5 / 6..10 / >10)
-  const specs = [
-    // result <= 5
-    { a: 1, b: 2, op: '+' }, // 3 (odd)
-    { a: 2, b: 2, op: '+' }, // 4 (even)
-    { a: 9, b: 6, op: '-' }, // 3 (odd)
-    { a: 8, b: 4, op: '-' }, // 4 (even)
-    { a: 7, b: 2, op: '-' }, // 5 (odd)
-    { a: 6, b: 4, op: '-' }, // 2 (even)
-    // result 6..10
-    { a: 4, b: 3, op: '+' }, // 7 (odd)
-    { a: 5, b: 3, op: '+' }, // 8 (even)
-    { a: 3, b: 6, op: '+' }, // 9 (odd)
-    { a: 14, b: 6, op: '-' }, // 8 (even)
-    { a: 15, b: 8, op: '-' }, // 7 (odd)
-    { a: 16, b: 6, op: '-' }, // 10 (even)
-    // result > 10
-    { a: 7, b: 6, op: '+' }, // 13 (odd)
-    { a: 8, b: 4, op: '+' }, // 12 (even)
-    { a: 9, b: 6, op: '+' }, // 15 (odd)
-    { a: 9, b: 7, op: '+' }, // 16 (even)
-    { a: 19, b: 6, op: '-' }, // 13 (odd)
-    { a: 18, b: 4, op: '-' }, // 14 (even)
-  ];
-
-  const picked = shuffleArray(specs, rng).slice(0, 12);
-  return picked.map((s, idx) => {
-    const val = s.op === '+' ? s.a + s.b : s.a - s.b;
-    return {
-      id: `eq_${idx}_${s.a}${s.op}${s.b}`,
-      name: `${s.a} ${s.op} ${s.b}`,
-      badgeText: `${s.a}${s.op}${s.b}`,
-      opType: s.op === '+' ? 'add' : 'sub',
-      parity: val % 2 === 0 ? 'even' : 'odd',
-      range: val <= 5 ? 'low' : val <= 10 ? 'mid' : 'high',
-      result: val,
-    };
-  });
+  // One card per result band, parity and operation, all within 20.
+  const items = [];
+  for (const [range, min, max] of [['low', 2, 5], ['mid', 6, 10], ['high', 11, 18]]) {
+    for (const parity of ['odd', 'even']) {
+      const first = min % 2 === Number(parity === 'odd') ? min : min + 1;
+      const possibilities = Math.floor((max - first) / 2) + 1;
+      for (const op of ['+', '-']) {
+        const result = first + 2 * Math.floor(rng() * possibilities);
+        const limit = op === '+' ? result - 1 : 20 - result;
+        const b = 1 + Math.floor(rng() * limit);
+        const a = op === '+' ? result - b : result + b;
+        items.push({
+          id: `eq_${a}${op}${b}`, name: `${a} ${op} ${b}`, badgeText: `${a}${op}${b}`,
+          opType: op === '+' ? 'add' : 'sub', parity, range, result,
+        });
+      }
+    }
+  }
+  return items;
 }
 
 function generateNumberQuadItems(threshold, rng) {
@@ -178,7 +161,7 @@ function generateAttributeBlocks(rng, count = 12) {
 const DETECTIVE_CASES = [
   {
     id: 'det_parity',
-    title: '线索一：神秘数字盒',
+    title: '神秘数字盒',
     prompt: '观察已经分好的两个盒子，推理出隐藏的分类标准！',
     boxes: [
       {
@@ -214,7 +197,7 @@ const DETECTIVE_CASES = [
   },
   {
     id: 'det_sum',
-    title: '线索二：算式密码箱',
+    title: '算式密码箱',
     prompt: '先算出盒子里每个算式的得数，发现它们的共同秘密！',
     boxes: [
       {
@@ -250,7 +233,7 @@ const DETECTIVE_CASES = [
   },
   {
     id: 'det_shape_edge',
-    title: '线索三：图形边线实验室',
+    title: '图形边线实验室',
     prompt: '仔细观察两组图形的边缘线条，找出隐藏分类规则！',
     boxes: [
       {
@@ -292,35 +275,37 @@ export const CLASSIFIER_LEVELS = [
     level: 1,
     id: 'lv1',
     label: '⭐ 入门 · 单维分类',
-    desc: '识别单一标准并准确分类（4类生活物品 / 动物双标准）',
-    themes: ['daily', 'animals'],
+    desc: '从生活物品、动物和乐器中找出分类标准',
+    themes: ['daily', 'animals', 'home', 'music'],
   },
   {
     level: 2,
     id: 'lv2',
     label: '⭐⭐ 进阶 · 多维与算式',
     desc: '同一批物品按3种不同标准分类，或边口算边分类！',
-    themes: ['shapes', 'mathEq'],
+    themes: ['shapes', 'mathEq', 'timetable'],
   },
   {
     level: 3,
     id: 'lv3',
     label: '⭐⭐⭐ 高手 · 双维矩阵',
     desc: '卡罗尔表（2×2矩阵）：同时按两个条件交叉定位！',
-    themes: ['carrollShapes', 'carrollNumbers'],
+    themes: ['carrollShapes', 'carrollNumbers', 'numberCards'],
   },
   {
     level: 4,
     id: 'lv4',
     label: '⭐⭐⭐⭐ 王者 · 交集与破案',
     desc: '韦恩图交集（既…又…/圈外）与逆向猜神秘标准！',
-    themes: ['vennShapes', 'vennNumbers', 'detective'],
+    themes: ['vennShapes', 'vennNumbers', 'detective', 'clockVenn'],
   },
 ];
 
 export const CLASSIFIER_THEMES = {
+  ...extraThemes,
   daily: {
     id: 'daily',
+    sampleField: 'usage',
     level: 1,
     kind: 'bins',
     name: '生活百宝箱（4类）',
@@ -364,11 +349,20 @@ export const CLASSIFIER_THEMES = {
       { id: 'car', name: '小汽车', emoji: '🚗', usage: 'vehicle' },
       { id: 'plane', name: '大飞机', emoji: '✈️', usage: 'vehicle' },
       { id: 'ship', name: '轮船', emoji: '🚢', usage: 'vehicle' },
+      { id: 'train', name: '火车', emoji: '🚆', usage: 'vehicle' },
+      { id: 'bus', name: '公交车', emoji: '🚌', usage: 'vehicle' },
+      { id: 'yoyo', name: '悠悠球', emoji: '🪀', usage: 'toy' },
+      { id: 'kite', name: '风筝', emoji: '🪁', usage: 'toy' },
+      { id: 'paperclip', name: '回形针', emoji: '📎', usage: 'stationery' },
+      { id: 'crayon', name: '蜡笔', emoji: '🖍️', usage: 'stationery' },
+      { id: 'peach', name: '桃子', emoji: '🍑', usage: 'fruit' },
+      { id: 'pear', name: '梨', emoji: '🍐', usage: 'fruit' },
     ],
   },
 
   animals: {
     id: 'animals',
+    sampleField: 'legs',
     level: 1,
     kind: 'bins',
     name: '动物大百科（双标准）',
@@ -417,6 +411,14 @@ export const CLASSIFIER_THEMES = {
       { id: 'butterfly', name: '蝴蝶', emoji: '🦋', habitat: 'sky', legs: '6' },
       { id: 'bee', name: '蜜蜂', emoji: '🐝', habitat: 'sky', legs: '6' },
       { id: 'ant', name: '蚂蚁', emoji: '🐜', habitat: 'land', legs: '6' },
+      { id: 'mosquito', name: '蚊子', emoji: '🦟', habitat: 'sky', legs: '6' },
+      { id: 'ladybug', name: '瓢虫', emoji: '🐞', habitat: 'land', legs: '6' },
+      { id: 'elephant', name: '大象', emoji: '🐘', habitat: 'land', legs: '4' },
+      { id: 'zebra', name: '斑马', emoji: '🦓', habitat: 'land', legs: '4' },
+      { id: 'dove', name: '鸽子', emoji: '🕊️', habitat: 'sky', legs: '2' },
+      { id: 'owl', name: '猫头鹰', emoji: '🦉', habitat: 'sky', legs: '2' },
+      { id: 'dolphin', name: '海豚', emoji: '🐬', habitat: 'water', legs: '0' },
+      { id: 'shark', name: '鲨鱼', emoji: '🦈', habitat: 'water', legs: '0' },
     ],
   },
 
@@ -661,14 +663,45 @@ export const CLASSIFIER_THEMES = {
   },
 };
 
+// Draw every theme in a level before refilling its deck. Manual picks count as visits.
+export function createThemePicker(rng = Math.random) {
+  const decks = new Map();
+  const lastPlayed = new Map();
+  return (level, requested) => {
+    const themes = CLASSIFIER_LEVELS.find(entry => entry.level === level).themes;
+    let deck = decks.get(level);
+    if (!deck?.length) {
+      deck = shuffleArray(themes, rng);
+      if (deck[0] === lastPlayed.get(level) && deck.length > 1) {
+        [deck[0], deck[1]] = [deck[1], deck[0]];
+      }
+    }
+    const selected = requested ?? deck[0];
+    decks.set(level, deck.filter(id => id !== selected));
+    lastPlayed.set(level, selected);
+    return selected;
+  };
+}
+
+function sampleThemeCards(theme, rng) {
+  const groups = new Map();
+  for (const item of theme.items) {
+    const key = item[theme.sampleField];
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+  }
+  const perGroup = 12 / groups.size;
+  return Array.from(groups.values()).flatMap(pool => shuffleArray(pool, rng).slice(0, perGroup));
+}
+
 export function createClassifierState(themeId = 'daily', rng = Math.random) {
   const theme = CLASSIFIER_THEMES[themeId] || CLASSIFIER_THEMES.daily;
 
   if (theme.kind === 'detective') {
-    const cases = theme.cases.map((c) => ({
+    const cases = shuffleArray(theme.cases, rng).map((c) => ({
       ...c,
       ruleChoices: shuffleArray(c.ruleChoices, rng),
-      verifyItems: c.verifyItems.map((v) => ({ ...v })),
+      verifyItems: shuffleArray(c.verifyItems, rng).map((v) => ({ ...v })),
       boxes: c.boxes.map((b) => ({ ...b, examples: [...b.examples], placed: [] })),
     }));
     return {
@@ -684,12 +717,12 @@ export function createClassifierState(themeId = 'daily', rng = Math.random) {
     };
   }
 
-  const rawItems = typeof theme.generateItems === 'function' ? theme.generateItems(rng) : theme.items;
+  const rawItems = typeof theme.generateItems === 'function' ? theme.generateItems(rng) : sampleThemeCards(theme, rng);
   return {
     themeId: theme.id,
     level: theme.level,
     kind: theme.kind, // 'bins' | 'carroll' | 'venn'
-    theme,
+    theme: { ...theme, standards: shuffleArray(theme.standards, rng) },
     chosenStandardId: null,
     unsorted: shuffleArray(rawItems, rng),
     allItems: rawItems,

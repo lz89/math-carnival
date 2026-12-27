@@ -3,6 +3,7 @@ import {
   CLASSIFIER_LEVELS,
   CLASSIFIER_THEMES,
   createClassifierState,
+  createThemePicker,
   getChosenStandard,
   getActiveDetectiveCase,
   selectStandard,
@@ -37,7 +38,8 @@ function renderItemVisual(item, compact = false) {
 
 export function mountClassifierGame(container, { game, sfx, onPass }) {
   let activeLevel = 1;
-  let themeId = 'daily';
+  const pickTheme = createThemePicker();
+  let themeId = pickTheme(activeLevel);
   let state = createClassifierState(themeId);
   let selectedItemId = null;
   let feedback = { text: '第一步：观察下面的物品，先说出并选择正确的分类标准吧！顶部可随时升级到高手/王者难度。', tone: '' };
@@ -67,10 +69,10 @@ export function mountClassifierGame(container, { game, sfx, onPass }) {
     pendingTimers.clear();
   }
 
-  function reset(nextThemeId = themeId) {
+  function reset(level = activeLevel, requestedTheme) {
     roundToken += 1;
     clearPendingTimers();
-    themeId = nextThemeId;
+    themeId = pickTheme(level, requestedTheme);
     const theme = CLASSIFIER_THEMES[themeId] || CLASSIFIER_THEMES.daily;
     activeLevel = theme.level;
     state = createClassifierState(themeId);
@@ -124,7 +126,6 @@ export function mountClassifierGame(container, { game, sfx, onPass }) {
         : `${tierTag} ${snapshotThemeName} · 已通关`;
     // Higher difficulty tier always outranks lower tiers in passport best record
     const score = snapshotLevel * 10_000 - snapshotMistakes;
-    const currentTheme = themeId;
 
     const summary =
       state.kind === 'detective'
@@ -136,7 +137,7 @@ export function mountClassifierGame(container, { game, sfx, onPass }) {
         summary,
         bestNote,
         score,
-        onReplay: () => reset(currentTheme),
+        onReplay: () => reset(snapshotLevel),
       });
     }, 320);
   }
@@ -510,7 +511,7 @@ function renderPlacedItems(items, emptyPrompt) {
 
     const progressText =
       state.kind === 'detective'
-        ? `🕵️ 案件 ${Math.min(state.caseIndex + (state.completed ? 1 : 0), state.cases.length)} / ${state.cases.length}`
+        ? `🕵️ 案件 ${state.caseIndex + 1} / ${state.cases.length}`
         : `📦 已分类 ${state.allItems.length - state.unsorted.length} / ${state.allItems.length}`;
 
     const header = h(
@@ -526,6 +527,11 @@ function renderPlacedItems(items, emptyPrompt) {
         'div',
         { className: 'game-metrics' },
         h('span', { className: 'metric-pill' }, progressText),
+        h('button', {
+          type: 'button',
+          className: 'btn btn-sm btn-warning',
+          onClick: () => { sfx.click(); reset(); },
+        }, '🎲 随机换主题'),
         h(
           'button',
           {
@@ -533,10 +539,10 @@ function renderPlacedItems(items, emptyPrompt) {
             className: 'btn btn-sm btn-warning',
             onClick: () => {
               sfx.click();
-              reset(themeId);
+              reset(activeLevel, themeId);
             },
           },
-          '🎲 换一批 / 重玩',
+          '本主题换一批',
         ),
       ),
     );
@@ -554,7 +560,7 @@ function renderPlacedItems(items, emptyPrompt) {
             onClick: () => {
               if (lv.level !== activeLevel) {
                 sfx.click();
-                reset(lv.themes[0]);
+                reset(lv.level);
               }
             },
           },
@@ -580,7 +586,7 @@ function renderPlacedItems(items, emptyPrompt) {
               onClick: () => {
                 if (tid !== themeId) {
                   sfx.click();
-                  reset(tid);
+                  reset(activeLevel, tid);
                 }
               },
             },

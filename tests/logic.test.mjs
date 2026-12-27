@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 
 import {
   createClassifierState,
+  createThemePicker,
+  CLASSIFIER_LEVELS,
   selectStandard,
   placeItemInBin,
   getActiveDetectiveCase,
@@ -82,8 +84,8 @@ test('Classifier Level 1: enforces valid standard, preserves progress on repeat 
   assert.equal(okStd.ok, true);
 
   // Sort 1 item, then click same standard again -> must NOT wipe progress (P2-02 regression)
-  const apple = state.unsorted.find((i) => i.id === 'apple');
-  assert.equal(placeItemInBin(state, apple.id, 'fruit').ok, true);
+  const fruit = state.unsorted.find((i) => i.usage === 'fruit');
+  assert.equal(placeItemInBin(state, fruit.id, 'fruit').ok, true);
   assert.equal(state.bins.fruit.length, 1);
   const repeat = selectStandard(state, 'byUsage');
   assert.equal(repeat.ok, true);
@@ -91,8 +93,8 @@ test('Classifier Level 1: enforces valid standard, preserves progress on repeat 
   assert.equal(state.bins.fruit.length, 1);
 
   // Wrong bin increments mistakes
-  const banana = state.unsorted.find((i) => i.id === 'banana');
-  const wrongDrop = placeItemInBin(state, banana.id, 'toy');
+  const anotherFruit = state.unsorted.find((i) => i.usage === 'fruit');
+  const wrongDrop = placeItemInBin(state, anotherFruit.id, 'toy');
   assert.equal(wrongDrop.ok, false);
   assert.equal(state.mistakes, 2);
 
@@ -176,6 +178,39 @@ test('Classifier Level 3 & 4: Carroll 2x2 matrix, Venn 4-region intersection, an
     }
   }
   assert.equal(det.completed, true);
+});
+
+test('Classifier theme rotation covers each level before repeating, including manual visits', () => {
+  const pick = createThemePicker(makeSeededRng(15));
+  for (const { level, themes } of CLASSIFIER_LEVELS) {
+    const first = pick(level, themes[1]);
+    const cycle = [first, ...Array.from({ length: themes.length - 1 }, () => pick(level))];
+    assert.deepEqual(new Set(cycle), new Set(themes));
+    assert.notEqual(pick(level), cycle.at(-1));
+  }
+});
+
+test('Classifier rounds vary card identities and stay solvable under every offered standard', () => {
+  const rng = makeSeededRng(42);
+  for (const id of CLASSIFIER_LEVELS.flatMap(level => level.themes)) {
+    if (id === 'detective') continue;
+    const rounds = new Set();
+    for (let draw = 0; draw < 16; draw++) {
+      const state = createClassifierState(id, rng);
+      const ids = state.allItems.map(card => card.id);
+      assert.equal(new Set(ids).size, 12, id);
+      rounds.add(ids.sort().join('|'));
+      for (const standard of state.theme.standards.filter(option => option.valid)) {
+        selectStandard(state, standard.id);
+        for (const item of [...state.unsorted]) {
+          assert.ok(placeItemInBin(state, item.id, item[standard.field]).ok, id);
+        }
+        assert.ok(state.completed);
+        assert.ok(Object.values(state.bins).every(bin => bin.length > 0), id);
+      }
+    }
+    assert.ok(rounds.size > 1, id);
+  }
 });
 
 // ==================== Game 2: Tower Architect ====================
