@@ -1,3 +1,4 @@
+import { createBalanceGame, deliverOrder, moveFruit, PAN_CAPACITY, weightDifference } from '../src/logic/balanceLogic.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -635,4 +636,25 @@ test('Storage (P1-10 & P2-17 regression): keeps stamps in memory when storage th
   // A strictly better run (260) updates bestNote
   progressStore.recordPass('tower', '稳固高度 260', 260);
   assert.equal(progressStore.getStamps().tower.bestNote, '稳固高度 260');
+});
+
+test('Fruit scale: every batch can be balanced, doubled and corrected from overweight', () => {
+  for (const sample of [0, 0.5, 0.999]) {
+    const state = createBalanceGame(() => sample);
+    assert.ok(weightDifference(state) < 0);
+    assert.equal(moveFruit(state, -1), false);
+    for (let i = 0; i < PAN_CAPACITY; i++) assert.ok(moveFruit(state, 1));
+    assert.equal(moveFruit(state, 1), false);
+    for (const [index, target] of [state.unitWeight, 2 * state.unitWeight, state.unitWeight + 1].entries()) {
+      assert.equal(state.index, index);
+      assert.equal(deliverOrder(state), false);
+      if (index === 2) assert.ok(weightDifference(state) > 0);
+      while (state.count !== target) assert.ok(moveFruit(state, Math.sign(target - state.count)));
+      assert.equal(weightDifference(state), 0);
+      assert.ok(deliverOrder(state));
+    }
+    assert.ok(state.completed);
+    assert.equal(moveFruit(state, -1), false);
+    assert.equal(deliverOrder(state), false);
+  }
 });

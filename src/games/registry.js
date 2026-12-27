@@ -1,4 +1,4 @@
-// Registry of all 6 Math Carnival games matching the poster
+// Math Carnival game catalog
 
 export const GAMES = [
   {
@@ -116,5 +116,23 @@ export const GAMES = [
         <text x="17" y="22" font-size="10" font-weight="900" fill="#fff">胜</text>
       </svg>
     `,
+  },
+  {
+    id: 'balance',
+    title: '天平水果摊',
+    tag: '比较轻重',
+    emoji: '⚖️',
+    tint: 'linear-gradient(180deg, #e5f3dc 0%, rgba(229,243,220,0) 100%)',
+    rule: '往右盘放水果，也可以拿走。让两边一样重，帮三位客人称好水果！',
+    svg: `<svg viewBox="0 0 110 84" aria-hidden="true">
+      <g stroke="#365e50" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M55 17v53m-17 2h34" fill="none"/>
+        <path d="M16 25l77-8" stroke="#9a6937" stroke-width="5"/>
+        <path d="M16 26L4 54h31L16 26zm76-8L75 46h31L92 18z" fill="none" stroke-width="1.8"/>
+        <ellipse cx="19" cy="48" rx="12" ry="8" fill="#80ba63"/>
+        <circle cx="91" cy="39" r="7" fill="#f1775b"/>
+        <path d="M4 54h31q-13 16-31 0zm71-8h31q-13 16-31 0z" fill="#f7c56d"/>
+        <circle cx="55" cy="21" r="4" fill="#f3bf60"/>
+      </g></svg>`,
   },
 ];

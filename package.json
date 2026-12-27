@@ -1,7 +1,7 @@
 {
   "name": "math-carnival",
-  "version": "1.1.2",
-  "description": "趣味数学游园会 - 六大闯关互动网页应用（火眼分类师、搭高建筑师、挑战汉诺塔、口算大闯关、时间小达人、揭秘扑克牌）",
+  "version": "1.2.0",
+  "description": "趣味数学游园会 - 七大闯关互动网页应用（火眼分类师、搭高建筑师、挑战汉诺塔、口算大闯关、时间小达人、揭秘扑克牌、天平水果摊）",
   "type": "module",
   "scripts": {
     "dev": "node server.mjs",

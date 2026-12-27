@@ -1,4 +1,4 @@
-import { GAMES } from './games/registry.js';
+import { GAMES } from './games/registry.js?v=1.2.0';
 import { sfx } from './core/sound.js';
 import { progressStore } from './core/storage.js';
 import { launchConfetti } from './core/confetti.js';
@@ -11,7 +11,10 @@ import { mountMathGame } from './games/mathGame.js';
 import { mountClockGame } from './games/clockGame.js';
 import { mountPokerGame } from './games/pokerGame.js';
 
+import { mountBalanceGame } from './games/balanceGame.js';
+
 const MOUNT_MAP = {
+  balance: mountBalanceGame,
   classifier: mountClassifierGame,
   tower: mountTowerGame,
   hanoi: mountHanoiGame,
@@ -140,7 +143,7 @@ function showPassportModal() {
     badge: allCleared ? '👑' : '📘',
     title: allCleared ? '数学游园会总冠军！' : '我的闯关集章护照',
     desc: allCleared
-      ? '太了不起啦！你已经集齐全部 6 枚闯关印章，获得「趣味数学游园会总冠军」荣誉！'
+      ? `太了不起啦！你已经集齐全部 ${GAMES.length} 枚闯关印章，获得「趣味数学游园会总冠军」荣誉！`
       : `当前已收集 ${count} / ${GAMES.length} 枚印章，继续挑战剩下项目吧！`,
     extraNode: h('div', {}, grid, storageNotice),
     actions: [
@@ -218,7 +221,7 @@ function handleGamePass(
       badge: justCompletedAll ? '👑' : '🏆',
       title: justCompletedAll ? '全通关！总冠军诞生！' : `${game?.title || ''} 过关啦！`,
       desc: justCompletedAll
-        ? `${summary} 恭喜你集齐全部 6 枚游园会印章！${persistWarn}`
+        ? `${summary} 恭喜你集齐全部 ${GAMES.length} 枚游园会印章！${persistWarn}`
         : `${summary} 获得「${game?.title}」金色印章一枚（当前集章 ${count}/${GAMES.length}）。${persistWarn}`,
       actions,
     });
@@ -258,13 +261,13 @@ function renderHub() {
     h(
       'div',
       {},
-      h('h2', {}, count === GAMES.length ? '🎉 恭喜通关全部 6 大游园会挑战！' : '🎈 欢迎来到趣味数学游园会！'),
+      h('h2', {}, count === GAMES.length ? `🎉 恭喜通关全部 ${GAMES.length} 大游园会挑战！` : '🎈 欢迎来到趣味数学游园会！'),
       h(
         'p',
         {},
         count === GAMES.length
           ? '你已经是数学小达人啦，可以随时重新挑战任意关卡刷新纪录！'
-          : '选择任意一个闯关摊位开始挑战，集齐 6 枚金色印章赢取总冠军奖状！',
+          : `选择任意一个闯关摊位开始挑战，集齐 ${GAMES.length} 枚金色印章赢取总冠军奖状！`,
       ),
     ),
     h(
@@ -285,7 +288,7 @@ function renderHub() {
 
   const grid = h(
     'section',
-    { className: 'booth-grid', 'aria-label': '六个游园会关卡' },
+    { className: 'booth-grid', 'aria-label': '游园会关卡' },
     ...GAMES.map((game) => {
       const record = stamps[game.id];
       const card = h(
