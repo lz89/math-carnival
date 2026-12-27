@@ -81,6 +81,16 @@ body {
   gap: 18px;
 }
 
+.site-version {
+  margin-top: auto;
+  text-align: center;
+  color: #606b80;
+}
+
+.site-version small {
+  font-size: 12px;
+}
+
 /* ==================== Topbar ==================== */
 .topbar {
   display: flex;

@@ -38,6 +38,8 @@ node server.mjs --host 0.0.0.0 --port 4173
   - DNS 托管在 Cloudflare（`lzhang.xyz` → `CNAME math-carnival` 灰云直连 `math-carnival.lzhang.xyz.pages.dnsoe6.com`）
 - **备用地址（GitHub Pages）**：`https://lz89.github.io/math-carnival/`
 
+每次发布网站内容改动时，同步递增 `package.json` 和 `index.html` 页脚的版本号（新功能升次版本，修复升补丁版本），随改动一起提交。刷新后可在大厅或游戏页底端核对版本。
+
 标准更新发布命令：
 ```bash
 cd ~/dev/math-carnival
