@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <title>唢呐</title>
+  <g stroke="#443545" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(35 50 40)">
+      <path d="M48 4 L52 4 L52 15 H48Z" fill="#fff0cf"/>
+      <path d="M47 13 H53 L54 24 H46Z" fill="#da9142"/>
+      <path d="M43 19 Q50 16 57 19 Q55 23 43 22Z" fill="#f8c555"/>
+      <path d="M47 24 H53 L57 56 H43Z" fill="#c77744"/>
+      <circle cx="50" cy="29" r="1.35" fill="#583a39"/>
+      <circle cx="50" cy="35" r="1.35" fill="#583a39"/>
+      <circle cx="50" cy="41" r="1.35" fill="#583a39"/>
+      <circle cx="50" cy="47" r="1.35" fill="#583a39"/>
+      <circle cx="50" cy="53" r="1.35" fill="#583a39"/>
+      <path d="M43 55 H57 Q58 65 68 71 Q53 78 32 71 Q42 64 43 55Z" fill="#f8c555"/>
+      <path d="M32 71 Q51 67 68 71 Q55 78 32 71Z" fill="#da9142"/>
+    </g>
+  </g>
+</svg>

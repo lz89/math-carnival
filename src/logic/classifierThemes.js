@@ -5,24 +5,24 @@ function makeBins(entries) {
   return entries.map(([id, label, emoji], index) => ({ id, label, emoji, color: colors[index] }));
 }
 
-function collectionTheme(id, name, subtitle, rule, groups, distractor) {
+function collectionTheme(id, name, subtitle, rule, groups, distractor, cardVisual = emoji => ({ emoji })) {
   return {
     id, name, subtitle, level: 1, kind: 'bins', sampleField: 'group',
     standards: [
       { id: 'group', label: rule, valid: true, field: 'group', bins: makeBins(groups) },
       { id: 'other', ...distractor, valid: false },
     ],
-    items: groups.flatMap(([group, , , cards]) => cards.map(([name, emoji]) => ({
-      id: name, name, emoji, group,
+    items: groups.flatMap(([group, , , cards]) => cards.map(([name, visual]) => ({
+      id: name, name, group, ...cardVisual(visual),
     }))),
   };
 }
 
-const music = collectionTheme('music', '小小乐团', '看看演奏动作，把乐器送到对应的排练区。', '按演奏方式分', [
-  ['blow', '吹奏', '🌬️', [['长笛', '🪈'], ['小号', '🎺'], ['萨克斯', '🎷'], ['口琴', '🎵'], ['唢呐', '🎶']]],
-  ['pluck', '拨弦', '🖐️', [['吉他', '🎸'], ['竖琴', '🪉'], ['琵琶', '🎵'], ['古筝', '🎶'], ['尤克里里', '🎸']]],
-  ['strike', '敲击', '🥁', [['小军鼓', '🥁'], ['锣', '🎵'], ['木琴', '🎶'], ['三角铁', '🔺'], ['定音鼓', '🥁']]],
-], { label: '按乐曲快慢分', rejectReason: '同一件乐器可以演奏快曲和慢曲。试着模仿它的演奏动作吧！' });
+const music = collectionTheme('music', '小小乐团', '认一认乐器，把乐器送到对应的排练区。', '按演奏方式分', [
+  ['blow', '吹奏', '🌬️', [['长笛', 'flute'], ['小号', 'trumpet'], ['萨克斯', 'saxophone'], ['口琴', 'harmonica'], ['唢呐', 'suona']]],
+  ['pluck', '拨弦', '🖐️', [['吉他', 'guitar'], ['竖琴', 'harp'], ['琵琶', 'pipa'], ['古筝', 'guzheng'], ['尤克里里', 'ukulele']]],
+  ['strike', '敲击', '🥁', [['小军鼓', 'snare'], ['锣', 'gong'], ['木琴', 'xylophone'], ['三角铁', 'triangle'], ['定音鼓', 'timpani']]],
+], { label: '按乐曲快慢分', rejectReason: '同一件乐器可以演奏快曲和慢曲。试着模仿它的演奏动作吧！' }, slug => ({ image: `./src/assets/instruments/${slug}.svg` }));
 
 const home = collectionTheme('home', '小小收纳员', '搬家啦！把散落的物品送回合适的地方。', '按物品用途分', [
   ['kitchen', '炊具餐具', '🍴', [['煎锅', '🍳'], ['汤锅', '🍲'], ['筷子', '🥢'], ['餐叉', '🍴'], ['汤匙', '🥄']]],

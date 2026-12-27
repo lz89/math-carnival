@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <title>萨克斯</title>
+  <g stroke="#443545" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24 15 L34 10 Q49 5 53 19 L63 52 Q65 58 69 54 Q72 51 70 43 L66 35 L84 30 L83 42 Q89 71 69 73 Q53 76 48 58 L39 22 Q37 15 32 17 L26 21Z" fill="#f8c555"/>
+    <path d="M16 22 L24 14 L30 17 L21 24Z" fill="#583a39"/>
+    <path d="M64 35 Q69 29 83 27 L87 32 Q76 39 66 39Z" fill="#da9142"/>
+    <path d="M45 23 L56 57" fill="none" stroke-width="1.7"/>
+    <circle cx="47" cy="28" r="2.6" fill="#fff0cf"/>
+    <circle cx="49" cy="36" r="2.6" fill="#fff0cf"/>
+    <circle cx="52" cy="44" r="2.6" fill="#fff0cf"/>
+    <circle cx="54" cy="52" r="2.6" fill="#fff0cf"/>
+  </g>
+</svg>

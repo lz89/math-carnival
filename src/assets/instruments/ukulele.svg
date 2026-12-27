@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <title>尤克里里</title>
+  <g stroke="#443545" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-28 50 40)">
+      <path d="M44 37 Q34 36 33 43 Q32 48 35 51 Q36 54 31 58 Q22 70 36 75 Q49 80 61 72 Q70 64 59 55 Q55 52 58 46 Q59 37 51 37Z" fill="#bb6b46"/>
+      <path d="M44 13 H51 V41 H44Z" fill="#c77744"/>
+      <path d="M43 4 H52 L54 13 L50 18 H45 L41 11Z" fill="#c77744"/>
+      <circle cx="47.5" cy="49" r="6" fill="#583a39"/>
+      <path d="M39 64 H55 V68 H39Z" fill="#583a39"/>
+      <path d="M45.50 10 V66" fill="none" stroke="#f9dfba" stroke-width=".85"/>
+      <path d="M46.83 10 V66" fill="none" stroke="#f9dfba" stroke-width=".85"/>
+      <path d="M48.17 10 V66" fill="none" stroke="#f9dfba" stroke-width=".85"/>
+      <path d="M49.50 10 V66" fill="none" stroke="#f9dfba" stroke-width=".85"/>
+      <circle cx="40" cy="6" r="1.8" fill="#d4e4e9"/>
+      <circle cx="40" cy="12" r="1.8" fill="#d4e4e9"/>
+      <circle cx="54" cy="6" r="1.8" fill="#d4e4e9"/>
+      <circle cx="54" cy="12" r="1.8" fill="#d4e4e9"/>
+    </g>
+  </g>
+</svg>

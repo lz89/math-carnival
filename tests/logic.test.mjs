@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import {
   createClassifierState,
   createThemePicker,
   CLASSIFIER_LEVELS,
+  CLASSIFIER_THEMES,
   selectStandard,
   placeItemInBin,
   getActiveDetectiveCase,
@@ -178,6 +180,16 @@ test('Classifier Level 3 & 4: Carroll 2x2 matrix, Venn 4-region intersection, an
     }
   }
   assert.equal(det.completed, true);
+});
+
+test('Every instrument card has a distinct local illustration matching its name', () => {
+  const cards = CLASSIFIER_THEMES.music.items;
+  assert.equal(new Set(cards.map(card => card.image)).size, cards.length);
+  for (const card of cards) {
+    assert.match(card.image, /^\.\/src\/assets\/instruments\/[a-z]+\.svg$/);
+    const image = readFileSync(new URL('../' + card.image, import.meta.url), 'utf8');
+    assert.ok(image.includes(`<title>${card.name}</title>`), card.name);
+  }
 });
 
 test('Classifier theme rotation covers each level before repeating, including manual visits', () => {

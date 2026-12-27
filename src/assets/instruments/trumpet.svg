@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <title>小号</title>
+  <g stroke="#443545" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11 35 H61 Q73 35 87 21 L91 48 Q78 42 64 42 H38 Q28 42 28 50 Q28 57 37 57 H58 Q64 57 64 52 Q64 48 59 48 H53 V43 H60 Q71 43 71 52 Q71 63 59 64 H36 Q20 64 20 51 Q20 39 32 38 H11Z" fill="#f8c555"/>
+    <path d="M9 32 H14 V41 H9 L5 43 V30Z" fill="#d4e4e9"/>
+    <path d="M87 21 Q94 26 92 48 Q86 45 85 32Z" fill="#da9142"/>
+    <path d="M37 32 V50 h5 V32Z" fill="#da9142"/>
+    <path d="M39 31 V25 m-3 0 h6" fill="none"/>
+    <path d="M45 32 V50 h5 V32Z" fill="#da9142"/>
+    <path d="M47 31 V25 m-3 0 h6" fill="none"/>
+    <path d="M53 32 V50 h5 V32Z" fill="#da9142"/>
+    <path d="M55 31 V25 m-3 0 h6" fill="none"/>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <title>长笛</title>
+  <g stroke="#443545" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-24 50 40)">
+      <path d="M4 38 Q3 36 6 35 H94 V42 H6 Q3 41 4 38Z" fill="#d4e4e9"/>
+      <path d="M24 35 V42 M77 35 V42 M32 34 H85" fill="none" stroke-width="1.6"/>
+      <path d="M10 36 Q14 32 20 36 Q18 41 12 40Z" fill="#8dabb6"/>
+      <circle cx="37" cy="34" r="3.1" fill="#f4fbfb"/>
+      <circle cx="45" cy="34" r="3.1" fill="#f4fbfb"/>
+      <circle cx="53" cy="34" r="3.1" fill="#f4fbfb"/>
+      <circle cx="61" cy="34" r="3.1" fill="#f4fbfb"/>
+      <circle cx="70" cy="34" r="3.1" fill="#f4fbfb"/>
+      <circle cx="82" cy="34" r="3.1" fill="#f4fbfb"/>
+      <circle cx="89" cy="34" r="3.1" fill="#f4fbfb"/>
+    </g>
+  </g>
+</svg>

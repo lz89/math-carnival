@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <title>小军鼓</title>
+  <g stroke="#443545" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M17 32 Q49 43 82 32 V59 Q53 76 17 60Z" fill="#de7463"/>
+    <path d="M20 37 L29 59 L39 41 L48 63 L58 41 L68 61 L79 38" fill="none" stroke="#e3edf0" stroke-width="3"/>
+    <path d="M17 55 Q46 70 82 54 V61 Q51 77 17 62Z" fill="#d4e4e9"/>
+    <path d="M17 29 Q49 16 82 29 V36 Q51 49 17 36Z" fill="#d4e4e9"/>
+    <path d="M17 29 Q50 14 82 29 Q50 44 17 29Z" fill="#fff3da"/>
+    <path d="M31 8 L65 29 M75 6 L38 30" fill="none" stroke="#9c623b" stroke-width="3.5"/>
+    <circle cx="65" cy="29" r="2.15" fill="#c77744"/>
+    <circle cx="38" cy="30" r="2.15" fill="#c77744"/>
+  </g>
+</svg>

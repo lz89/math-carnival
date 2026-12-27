@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <title>竖琴</title>
+  <g stroke="#443545" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M31 18.3 V66.9" fill="none" stroke="#a5653a" stroke-width="1.6"/>
+    <path d="M36 17.6 V61.8" fill="none" stroke="#a5653a" stroke-width="1.6"/>
+    <path d="M41 17.1 V56.6" fill="none" stroke="#a5653a" stroke-width="1.6"/>
+    <path d="M46 17.8 V51.5" fill="none" stroke="#a5653a" stroke-width="1.6"/>
+    <path d="M51 18.5 V46.3" fill="none" stroke="#a5653a" stroke-width="1.6"/>
+    <path d="M56 19.2 V41.2" fill="none" stroke="#a5653a" stroke-width="1.6"/>
+    <path d="M61 19.9 V36.0" fill="none" stroke="#a5653a" stroke-width="1.6"/>
+    <path d="M66 20.6 V30.9" fill="none" stroke="#a5653a" stroke-width="1.6"/>
+    <path d="M71 21.3 V25.7" fill="none" stroke="#a5653a" stroke-width="1.6"/>
+    <path d="M23 68 L19 14 L25 9 L31 67Z" fill="#f8c555"/>
+    <path d="M21 11 Q35 8 48 16 Q62 23 76 8 L82 13 Q70 36 48 24 Q36 16 25 21Z" fill="#da9142"/>
+    <path d="M27 66 Q58 46 77 13 L83 14 Q74 43 43 69 L33 74Z" fill="#c77744"/>
+    <path d="M18 68 H39 L44 75 H15Z" fill="#f8c555"/>
+  </g>
+</svg>

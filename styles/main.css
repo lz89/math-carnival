@@ -957,6 +957,14 @@ body {
   font-size: 22px;
 }
 
+.instrument-image {
+  display: block;
+  width: 100%;
+  max-width: 76px;
+  aspect-ratio: 5 / 4;
+  object-fit: contain;
+}
+
 .sort-item-name {
   font-size: 12px;
   font-weight: 800;

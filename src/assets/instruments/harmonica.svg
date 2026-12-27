@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <title>口琴</title>
+  <g stroke="#443545" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(-13 50 42)">
+      <path d="M6 33 L18 25 H91 L95 31 V49 L83 57 H7Z" fill="#b4cbd3"/>
+      <path d="M6 34 L83 34 L95 27 V47 L83 53 H6Z" fill="#da9142"/>
+      <path d="M7 34 L17 26 H92 L83 34Z" fill="#d4e4e9"/>
+      <path d="M7 48 H83 L95 41 V48 L83 55 H7Z" fill="#d4e4e9"/>
+      <path d="M11 38 h4 v7 h-4Z" fill="#583a39" stroke-width="1"/>
+      <path d="M18 38 h4 v7 h-4Z" fill="#583a39" stroke-width="1"/>
+      <path d="M25 38 h4 v7 h-4Z" fill="#583a39" stroke-width="1"/>
+      <path d="M32 38 h4 v7 h-4Z" fill="#583a39" stroke-width="1"/>
+      <path d="M39 38 h4 v7 h-4Z" fill="#583a39" stroke-width="1"/>
+      <path d="M46 38 h4 v7 h-4Z" fill="#583a39" stroke-width="1"/>
+      <path d="M53 38 h4 v7 h-4Z" fill="#583a39" stroke-width="1"/>
+      <path d="M60 38 h4 v7 h-4Z" fill="#583a39" stroke-width="1"/>
+      <path d="M67 38 h4 v7 h-4Z" fill="#583a39" stroke-width="1"/>
+      <path d="M74 38 h4 v7 h-4Z" fill="#583a39" stroke-width="1"/>
+    </g>
+  </g>
+</svg>

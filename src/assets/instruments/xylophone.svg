@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <title>木琴</title>
+  <g stroke="#443545" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 41 L90 26 L90 55 L10 65Z" fill="#583a39"/>
+    <g transform="rotate(-10 16 45)">
+      <path d="M12 23 h9 v42 h-9Z" fill="#ac5d42"/>
+      <circle cx="16" cy="29" r="0.7" fill="#583a39" stroke="none"/>
+    </g>
+    <g transform="rotate(-10 26 45)">
+      <path d="M22 24 h9 v39 h-9Z" fill="#bf7150"/>
+      <circle cx="26" cy="30" r="0.7" fill="#583a39" stroke="none"/>
+    </g>
+    <g transform="rotate(-10 36 45)">
+      <path d="M32 25 h9 v36 h-9Z" fill="#cd7d52"/>
+      <circle cx="36" cy="31" r="0.7" fill="#583a39" stroke="none"/>
+    </g>
+    <g transform="rotate(-10 46 45)">
+      <path d="M42 26 h9 v33 h-9Z" fill="#df8f60"/>
+      <circle cx="46" cy="32" r="0.7" fill="#583a39" stroke="none"/>
+    </g>
+    <g transform="rotate(-10 56 45)">
+      <path d="M52 27 h9 v30 h-9Z" fill="#cb7953"/>
+      <circle cx="56" cy="33" r="0.7" fill="#583a39" stroke="none"/>
+    </g>
+    <g transform="rotate(-10 66 45)">
+      <path d="M62 28 h9 v27 h-9Z" fill="#df9b69"/>
+      <circle cx="66" cy="34" r="0.7" fill="#583a39" stroke="none"/>
+    </g>
+    <g transform="rotate(-10 76 45)">
+      <path d="M72 29 h9 v24 h-9Z" fill="#e6ab74"/>
+      <circle cx="76" cy="35" r="0.7" fill="#583a39" stroke="none"/>
+    </g>
+    <g transform="rotate(-10 86 45)">
+      <path d="M82 30 h9 v21 h-9Z" fill="#f1bd82"/>
+      <circle cx="86" cy="36" r="0.7" fill="#583a39" stroke="none"/>
+    </g>
+    <path d="M31 9 L60 20 M70 6 L41 19" fill="none" stroke="#76523e" stroke-width="2.6"/>
+    <circle cx="60" cy="20" r="3.5" fill="#42a7a0"/>
+    <circle cx="41" cy="19" r="3.5" fill="#42a7a0"/>
+  </g>
+</svg>

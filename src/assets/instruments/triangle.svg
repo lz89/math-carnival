@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <title>三角铁</title>
+  <g stroke="#443545" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M47 21 Q42 9 48 5 Q56 2 54 11 L50 21" fill="none" stroke="#389b99" stroke-width="3"/>
+    <path d="M67 53 L50 21 Q48 17 45 23 L18 65 Q16 69 23 69 H75 Q79 68 76 63 L73 59" fill="none" stroke-width="6.5"/>
+    <path d="M67 53 L50 21 Q48 17 45 23 L18 65 Q16 69 23 69 H75 Q79 68 76 63 L73 59" fill="none" stroke="#c6d9e0" stroke-width="3.4"/>
+    <path d="M52 52 L85 36" fill="none" stroke="#65808b" stroke-width="4"/>
+    <path d="M78 40 L89 34" fill="none" stroke="#457f87" stroke-width="5"/>
+  </g>
+</svg>

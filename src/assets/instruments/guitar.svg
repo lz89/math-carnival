@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <title>吉他</title>
+  <g stroke="#443545" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="rotate(33 50 40)">
+      <path d="M44 34 Q32 31 32 42 Q32 47 28 51 Q15 67 33 74 Q45 80 58 74 Q72 68 64 54 Q59 48 59 42 Q58 32 50 34Z" fill="#f8c555"/>
+      <path d="M44 13 H51 V41 H44Z" fill="#c77744"/>
+      <path d="M43 4 H52 L54 13 L50 18 H45 L41 11Z" fill="#c77744"/>
+      <circle cx="47.5" cy="48" r="6" fill="#583a39"/>
+      <path d="M39 64 H55 V68 H39Z" fill="#583a39"/>
+      <path d="M45.50 10 V66" fill="none" stroke="#f9dfba" stroke-width=".85"/>
+      <path d="M46.30 10 V66" fill="none" stroke="#f9dfba" stroke-width=".85"/>
+      <path d="M47.10 10 V66" fill="none" stroke="#f9dfba" stroke-width=".85"/>
+      <path d="M47.90 10 V66" fill="none" stroke="#f9dfba" stroke-width=".85"/>
+      <path d="M48.70 10 V66" fill="none" stroke="#f9dfba" stroke-width=".85"/>
+      <path d="M49.50 10 V66" fill="none" stroke="#f9dfba" stroke-width=".85"/>
+      <circle cx="40" cy="5" r="1.8" fill="#d4e4e9"/>
+      <circle cx="40" cy="10" r="1.8" fill="#d4e4e9"/>
+      <circle cx="40" cy="15" r="1.8" fill="#d4e4e9"/>
+      <circle cx="54" cy="5" r="1.8" fill="#d4e4e9"/>
+      <circle cx="54" cy="10" r="1.8" fill="#d4e4e9"/>
+      <circle cx="54" cy="15" r="1.8" fill="#d4e4e9"/>
+    </g>
+  </g>
+</svg>

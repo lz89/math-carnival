@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80">
+  <title>定音鼓</title>
+  <g stroke="#443545" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M38 54 L32 74 M62 54 L69 74 M49 53 V71" fill="none" stroke="#506570" stroke-width="4"/>
+    <path d="M17 29 Q17 56 42 63 Q49 67 57 62 Q79 55 82 29Z" fill="#cb7a48"/>
+    <path d="M24 36 Q28 52 40 57" fill="none" stroke="#eda671" stroke-width="3"/>
+    <path d="M16 26 Q49 14 83 26 V33 Q49 46 16 33Z" fill="#d4e4e9"/>
+    <path d="M16 26 Q49 13 83 26 Q50 38 16 26Z" fill="#fff0cf"/>
+    <path d="M23 34 V40 M40 38 V45 M60 38 V45 M77 34 V40" fill="none" stroke-width="3"/>
+    <path d="M49 7 L72 17" fill="none" stroke="#925c42" stroke-width="3"/>
+    <circle cx="73" cy="18" r="4.5" fill="#eee4cf"/>
+  </g>
+</svg>

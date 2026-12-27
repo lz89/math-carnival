@@ -8,11 +8,17 @@ import {
   getActiveDetectiveCase,
   selectStandard,
   placeItemInBin,
-} from '../logic/classifierLogic.js?v=1.1.1';
+} from '../logic/classifierLogic.js?v=1.1.2';
 
 const DRAG_MIME = 'application/x-classifier-item';
 
 function renderItemVisual(item, compact = false) {
+  if (item.image) {
+    // The adjacent card label already names the instrument for screen readers.
+    return h('img', {
+      className: 'instrument-image', src: item.image, alt: '', draggable: false,
+    });
+  }
   if (item.emoji) {
     return h('div', { className: 'sort-item-icon' }, item.emoji);
   }
