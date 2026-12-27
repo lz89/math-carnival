@@ -11,9 +11,25 @@
 5. **⏰ 时间小达人**：支持整时/半时、整刻钟、5 分钟刻度与精确到 1 分钟 4 档模式，12:1 齿轮联动拖动时针与分针。
 6. **🃏 揭秘扑克牌**：支持 6/10/15/21 点四档上限、人机对战与同屏双人对战（红蓝左右专属按键、默认关闭自动算点数）。
 
+## 在线访问
+
+- **主站（腾讯云 EdgeOne + 自定义域名）**：https://math-carnival.lzhang.xyz
+- **备用站（GitHub Pages）**：https://lz89.github.io/math-carnival/
+
 ## 本地运行与测试
 
 ```bash
-npm start   # 启动本地静态服务 (http://127.0.0.1:4173)
-npm test    # 运行自动化单元测试
+npm start                                    # 本机启动 (http://127.0.0.1:4173)
+node server.mjs --host 0.0.0.0 --port 4173   # 局域网共享启动
+npm test                                     # 运行自动化单元测试
+```
+
+## 自动更新发布
+
+修改代码并通过 `npm test` 后，直接推送到 `main` 分支即可自动触发腾讯云 EdgeOne Makers 与 GitHub Pages 同步更新：
+
+```bash
+git add .
+git commit -m "feat: 更新说明"
+git push origin main
 ```
