@@ -1,4 +1,4 @@
-# AGENTS.md — 趣味数学游园会 (Math Carnival)
+# AGENTS.md — 边玩边学小天地
 
 本文件供后续任意 AI Agent（如 Happy / Claude Code / Codex / Antigravity）接手开发、测试与发布时直接参考。
 
@@ -6,7 +6,9 @@
 - **目录**：`~/dev/math-carnival`（`/Users/lz/dev/math-carnival`）
 - **技术栈**：纯原生 ES Modules HTML/CSS/JS（**零外部运行依赖、无需打包编译**），Node.js >= 20 内置 `node --test` 单测。
 - **目录结构**：
-  - `index.html`、`styles/main.css`、`src/main.js`：应用外壳、导航、集章护照与弹窗路由。
+  - `index.html`、`src/site/`、`styles/site.css`：全站首页、栏目目录与共享导航。
+  - `math.html`、`styles/main.css`、`src/main.js`：数学游园会、集章护照与弹窗路由。
+  - `english.html`、`styles/english.css`、`src/english.js`：英语嘉年华抽卡与口头认读挑战。
   - `src/core/`：通用模块（`dom.js`、`sound.js`、`storage.js`、`confetti.js`）。
   - `src/logic/*.js`：**纯游戏逻辑引擎（无 DOM 依赖）**，修改规则优先改这里并补充单测。
   - `src/games/*.js`：各游戏交互 UI 与动画渲染，挂载函数必须返回 `destroy()` 清理所有定时器/事件监听。
@@ -38,7 +40,7 @@ node server.mjs --host 0.0.0.0 --port 4173
   - DNS 托管在 Cloudflare（`lzhang.xyz` → `CNAME math-carnival` 灰云直连 `math-carnival.lzhang.xyz.pages.dnsoe6.com`）
 - **备用地址（GitHub Pages）**：`https://lz89.github.io/math-carnival/`
 
-每次发布网站内容改动时，同步递增 `package.json` 和 `index.html` 页脚的版本号（新功能升次版本，修复升补丁版本），随改动一起提交。线上静态资源有长期缓存：更新 CSS 或 JS 时，将对应引用的 `?v=` 改为新版本号；修改 JS 模块时，沿导入链逐层更新引用，直到 `index.html` 的入口。刷新后可在大厅或游戏页底端核对版本。
+每次发布网站内容改动时，同步递增 `package.json` 和 `index.html` 页脚的版本号（新功能升次版本，修复升补丁版本），随改动一起提交。线上静态资源有长期缓存：更新 CSS 或 JS 时，将对应引用的 `?v=` 改为新版本号；修改 JS 模块时，沿导入链逐层更新引用，直到对应 HTML 页面的入口。刷新后可在大厅或游戏页底端核对版本。
 
 标准更新发布命令：
 ```bash

@@ -1,60 +1,30 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>趣味数学游园会 · 十大闯关挑战</title>
-  <link rel="stylesheet" href="./styles/main.css?v=1.15.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf7ed">
+  <meta name="description" content="孩子的边玩边学小天地。在数学游园会玩游戏、集印章，在英语嘉年华抽字母卡、听单词。">
+  <title>边玩边学小天地</title>
+  <link rel="stylesheet" href="./styles/site.css?v=2.0.0">
 </head>
-<body>
-  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
-
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="topbar-left">
-        <button id="btn-home" class="btn btn-pill btn-ghost hidden" type="button" aria-label="返回游园会大厅">
-          <span class="btn-icon">🏠</span>
-          <span>返回大厅</span>
-        </button>
-        <div class="brand" id="brand-title">
-          <span class="brand-badge">🎪</span>
-          <div>
-            <h1 class="brand-name">趣味数学游园会</h1>
-            <p class="brand-sub">十大益智闯关 · 集齐印章拿奖状</p>
-          </div>
-        </div>
+<body class="world-home">
+  <header class="world-header" data-page="home"></header>
+  <main class="world-main">
+    <section class="world-cover" aria-labelledby="cover-title">
+      <div class="cover-copy">
+        <h1 id="cover-title">今天，<br>去哪里玩？</h1>
+        <p>闯一关数学游戏，<br>或翻开一张英语单词卡。</p>
       </div>
-
-      <div class="topbar-right">
-        <button id="btn-passport" class="passport-chip" type="button" title="查看我的闯关集章护照">
-          <span class="passport-star">⭐</span>
-          <span class="passport-label">集章</span>
-          <strong id="stamp-count">0 / 10</strong>
-        </button>
-        <button id="btn-sound" class="icon-toggle" type="button" aria-pressed="true" title="开关音效">
-          🔊
-        </button>
-        <button id="btn-voice" class="icon-toggle" type="button" aria-pressed="false" title="开关语音鼓励">
-          🗣️
-        </button>
-      </div>
-    </header>
-
-    <main id="app-main" class="app-main" tabindex="-1"></main>
-    <footer class="site-version"><small>版本 v1.15.0</small></footer>
-  </div>
-
-  <!-- Celebratory Modal -->
-  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card">
-      <div id="modal-badge" class="modal-badge">🏆</div>
-      <h2 id="modal-title" class="modal-title">闯关成功！</h2>
-      <p id="modal-desc" class="modal-desc"></p>
-      <div id="modal-extra" class="modal-extra"></div>
-      <div id="modal-actions" class="modal-actions"></div>
-    </div>
-  </div>
-
-  <script type="module" src="./src/main.js?v=1.15.0"></script>
+    </section>
+    <section aria-labelledby="subject-title">
+      <h2 id="subject-title">选一个学习天地</h2>
+      <div id="subject-list" class="subject-list"></div>
+      <noscript><p>请开启 JavaScript 后进入 <a href="./math.html">数学游园会</a> 或 <a href="./english.html">英语嘉年华</a>。</p></noscript>
+    </section>
+  </main>
+  <footer class="world-footer">边玩边学小天地 · v2.0.0</footer>
+  <script type="module" src="./src/site/navigation.js?v=2.0.0"></script>
+  <script type="module" src="./src/site/home.js?v=2.0.0"></script>
 </body>
 </html>

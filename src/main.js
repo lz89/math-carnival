@@ -1,6 +1,6 @@
 import { GAMES } from './games/registry.js?v=1.12.0';
 import { sfx } from './core/sound.js';
-import { progressStore } from './core/storage.js';
+import { progressStore } from './core/storage.js?v=2.0.0';
 import { launchConfetti } from './core/confetti.js';
 import { h, clearEl, createSvgFromStatic } from './core/dom.js';
 
@@ -344,8 +344,6 @@ function renderHub() {
   );
 
   appMain.appendChild(banner);
-  appMain.appendChild(h('a', { className: 'english-entry', href: './english.html' },
-    h('span', {}, 'Aa　英语嘉年华'), h('span', {}, '去抽单词卡 →')));
   appMain.appendChild(grid);
 }
 

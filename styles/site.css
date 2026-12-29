@@ -1,0 +1,58 @@
+/* The site chrome is shared; subject activities keep their own interaction styles. */
+.world-header, .world-home {
+  --world-ink:#24483b; --world-leaf:#1c614e; --world-cream:#fbf9f0;
+  font-family:ui-rounded,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+.world-header {background:var(--world-cream);color:var(--world-ink);border-bottom:1px solid #d8dccd}
+.world-header-inner {max-width:1160px;padding:0 clamp(16px,4vw,44px);margin:auto;min-height:65px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px}
+.world-header a {color:inherit;text-decoration:none}
+.world-brand {display:inline-flex;align-items:center;gap:10px;font-size:clamp(16px,2vw,21px);font-weight:850}
+.book-mark {position:relative;display:inline-block;width:31px;height:30px;flex:none}
+.book-mark::before,.book-mark::after {content:"";position:absolute;width:14px;height:21px;bottom:3px;background:#358260;
+  left:1px;transform:skewY(15deg);border-radius:2px 7px 0 3px}
+.book-mark::after {left:16px;background:#d97a42;transform:skewY(-15deg);border-radius:7px 2px 3px 0}
+.world-header nav {display:flex;gap:3px;flex-wrap:wrap}
+.world-header nav a {display:grid;place-items:center;padding:5px 13px;min-height:44px;font-size:15px;font-weight:720;border-radius:12px}
+.world-header nav a[aria-current=page] {background:#e3eddc;color:#1d583f}
+.world-header nav a:hover,.subject-card:hover .subject-action {text-decoration:underline;text-underline-offset:4px}
+.world-home,.world-home *,.world-header * {box-sizing:border-box}
+.world-home {margin:0;color:var(--world-ink);background:#faf8ef}
+.world-main {max-width:1160px;margin:auto;padding:clamp(16px,3vw,32px) clamp(16px,4vw,44px) 0}
+.world-cover {position:relative;display:flex;align-items:center;width:100%;aspect-ratio:3/1;min-height:250px;
+  background:#f7e9c9 url('../src/assets/home/book-village.jpg') center/cover no-repeat;
+  border-radius:22px;overflow:hidden;border:1px solid #d6cdac}
+.cover-copy {position:relative;padding:12px 0 24px clamp(24px,4vw,50px)}
+.cover-copy h1 {font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:clamp(36px,5vw,64px);
+  letter-spacing:-.045em;line-height:1.07;margin:0;color:#254b39}
+.cover-copy p {margin:15px 0 0;line-height:1.55;color:#3c5040;font-size:clamp(14px,1.5vw,17px)}
+#subject-title {margin:clamp(22px,3vw,36px) 0 14px;font-size:clamp(21px,2.6vw,28px);letter-spacing:-.045em}
+.subject-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.subject-card {--accent:#345d48;--card:#edf2df;--border:#c8d6b9;position:relative;isolation:isolate;
+  display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.85fr);align-items:center;gap:10px;
+  background:var(--card);border:1px solid var(--border);border-radius:17px;
+  padding:clamp(16px,2.2vw,26px);color:var(--accent);text-decoration:none;box-shadow:0 3px 0 var(--border)}
+.subject-card[data-theme=apricot] {--card:#fbecde;--accent:#844723;--border:#e5cdb9}
+.subject-copy h3 {margin:0;font-size:clamp(23px,2.7vw,32px);letter-spacing:-.045em}
+.subject-copy p {margin:8px 0 14px;line-height:1.65;font-size:15px;color:#465348}
+.subject-action {display:inline-block;background:var(--accent);color:white;border-radius:24px;font-size:14px;font-weight:720;padding:8px 15px}
+.subject-picture {display:block;width:100%;aspect-ratio:1;background-image:url('../src/assets/home/subjects.jpg');
+  background-size:200% 100%;background-repeat:no-repeat;mix-blend-mode:multiply}
+.subject-summary {grid-column:1/-1;border-top:1px solid var(--border);padding-top:9px;font-size:13px;font-weight:650}
+.world-home a:focus-visible,.world-header a:focus-visible {outline:3px solid #146e80;outline-offset:3px}
+.world-footer {padding:29px 10px 24px;text-align:center;font-size:12px;color:#627265}
+@media(max-width:700px) {
+  .world-cover {aspect-ratio:auto;min-height:230px;background-position:48% center}
+  .cover-copy {background:linear-gradient(90deg,#f7eacaee 77%,transparent);padding:18px 22px 18px 14px}
+  .cover-copy h1 {font-size:clamp(33px,7vw,43px)}
+  .subject-list {grid-template-columns:1fr;gap:12px}
+  .subject-card {grid-template-columns:minmax(0,1fr) minmax(0,.62fr)}
+}
+@media(max-width:480px) {
+  .world-header-inner {min-height:55px;gap:5px;padding:0 12px}
+  .world-brand {gap:5px;font-size:15px}
+  .world-header nav a {padding:4px 7px;font-size:14px}
+  .world-cover {min-height:195px;background-position:53% center}
+  .world-main {padding:13px 12px 0}
+  .cover-copy p {font-size:13px;margin-top:9px}
+}

@@ -8,16 +8,10 @@ button,a,input {font:inherit}
 button {cursor:pointer;color:inherit}
 button:focus-visible,a:focus-visible,input:focus-visible {outline:3px solid #247bba;outline-offset:3px}
 button:disabled {opacity:.5;cursor:default}
-.en-bar {background:var(--paper);border-bottom:1px solid var(--line)}
-.en-bar-inner,#english {max-width:1030px;margin:auto;padding:0 clamp(14px,4vw,42px)}
-.en-bar-inner,.page-head,.panel-head,.card-top,.collection {display:flex;align-items:center;justify-content:space-between;gap:10px}
-.en-bar-inner {min-height:68px}
-.en-bar h1 {font-size:clamp(17px,3vw,23px);display:flex;align-items:center;gap:9px;margin:0}
-.en-bar a {color:var(--green);font-size:14px;text-underline-offset:4px}
-.abc-mark {font:900 31px/1 Georgia,serif;letter-spacing:-4px;color:var(--orange);transform:rotate(-7deg);margin-right:4px}
-.abc-mark span {color:var(--green)}
+#english {max-width:1030px;margin:auto;padding:0 clamp(14px,4vw,42px)}
+.page-head,.panel-head,.card-top,.collection {display:flex;align-items:center;justify-content:space-between;gap:10px}
 .page-head {margin:clamp(18px,3vw,35px) 0 12px}
-.page-head h2 {font-size:clamp(26px,4vw,41px);line-height:1.1;margin:0;letter-spacing:-.04em}
+.page-head h1 {font-size:clamp(26px,4vw,41px);line-height:1.1;margin:0;letter-spacing:-.04em}
 .total-seen {color:#52665c;font-size:14px}
 .total-seen b {color:var(--green);font-size:19px}
 .modes {display:inline-flex;gap:4px;margin-bottom:18px;border:1px solid #c6cdb9;border-radius:30px;background:#eaeedc;padding:3px}
@@ -78,6 +72,6 @@ footer {text-align:center;color:#697569;font-size:12px;padding:24px 0}
 @media(max-width:700px) {
   .practice-layout {grid-template-columns:1fr;gap:18px}.picture-stage {height:143px}
   .word-card {padding:8px 15px 12px}.alphabet-grid {grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-  .page-head {margin:17px 0 10px}.modes {margin-bottom:12px}.en-bar-inner {min-height:55px}
+  .page-head {margin:17px 0 10px}.modes {margin-bottom:12px}
 }
 @media(prefers-reduced-motion:reduce) {.moving {animation:none}}

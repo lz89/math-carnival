@@ -1,3 +1,4 @@
+import { subjects } from './src/site/subjects.js';
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -34,8 +35,10 @@ const SECURITY_HEADERS = {
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
 };
 
+const publicPages = new Set(['/index.html', ...subjects.map(subject => '/' + subject.page)]);
+
 function isAllowedPublicPath(pathname) {
-  if (pathname === '/index.html' || pathname === '/english.html') return true;
+  if (publicPages.has(pathname)) return true;
   if (pathname.startsWith('/src/') || pathname.startsWith('/styles/')) {
     const segments = pathname.split('/').filter(Boolean);
     // Reject hidden files/dirs (dotfiles) and path traversal segments

@@ -20,7 +20,7 @@ function sanitizeStampRecord(raw) {
   return { passedAt, bestNote, lastNote, bestScore, count };
 }
 
-function readFromStorage() {
+export function readStoredProgress() {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return createDefaultState();
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -46,7 +46,7 @@ function readFromStorage() {
 }
 
 // Authoritative in-memory session state (survives localStorage write errors!)
-let memoryState = readFromStorage();
+let memoryState = readStoredProgress();
 let persistedOk = true;
 
 function persistToStorage() {
@@ -126,7 +126,7 @@ export const progressStore = {
   },
   // Used by unit tests to re-hydrate cleanly
   _reloadForTest() {
-    memoryState = readFromStorage();
+    memoryState = readStoredProgress();
     persistedOk = true;
   },
 };

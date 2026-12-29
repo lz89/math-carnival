@@ -1,19 +1,9 @@
+import { cardKey, readSeen, rememberCard } from './core/englishCollection.js?v=2.0.0';
 import { h } from './core/dom.js';
 import { letters, vocabulary, totalCards, makeDeck, illustrations, recallMessage } from './logic/englishCards.js?v=1.15.0';
 import { animalAction, createEnglishAudio } from './core/englishAudio.js?v=1.15.0';
 
 const button = (label, fn, className = '') => h('button', { type:'button', className, onClick:fn }, label);
-const key = (letter, word) => letter + '/' + word;
-const knownCards = new Set(letters.flatMap(l => vocabulary[l].map(([word]) => key(l, word))));
-const storageKey = 'english_carnival_seen_v1';
-function readSeen() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (Array.isArray(saved)) return new Set(saved.filter(id => knownCards.has(id)));
-  } catch { /* Collection still works for this visit. */ }
-  return new Set();
-}
-
 function illustration([word,, symbol]) {
   const tile = illustrations.get(word);
   if (tile) return h('span', { className:'word-picture sheet-' + tile.page, 'aria-hidden':'true',
@@ -40,8 +30,7 @@ function mountEnglish(root) {
     stop();
     letter = l;
     card = decks[l]();
-    seen.add(key(l, card[0]));
-    try { localStorage.setItem(storageKey, JSON.stringify([...seen])); } catch { /* Session collection stays available. */ }
+    rememberCard(seen, l, card[0]);
     render();
   }
   function newQuiz() {
@@ -79,7 +68,7 @@ function mountEnglish(root) {
         action ? button(action.label, () => { animate(); audio.effect(action.effect); }, 'quiet') : null));
     const options = letters.map(l => h('button', { type:'button', lang:'en', 'aria-pressed':String(letter === l),
       'aria-label':'抽 ' + l + ' 的词卡', onClick:() => draw(l) }, l, h('small', {}, l.toLowerCase())));
-    const currentSeen = vocabulary[letter].filter(([w]) => seen.has(key(letter,w))).length;
+    const currentSeen = vocabulary[letter].filter(([w]) => seen.has(cardKey(letter,w))).length;
     return h('div', { className:'practice-layout' },
       h('section', { className:'card-column' }, wordCard,
         h('div', { className:'draw-actions' }, button('再抽一张 ' + letter + ' 卡 →', () => draw(letter), 'primary'),
@@ -122,7 +111,7 @@ function mountEnglish(root) {
 
   function render() {
     root.replaceChildren(h('div', { className:'page-head' },
-      h('h2', {}, mode === 'practice' ? '字母抽卡屋' : '字母小挑战'),
+      h('h1', {}, mode === 'practice' ? '字母抽卡屋' : '字母小挑战'),
       h('span', { className:'total-seen' }, '已见 ', h('b', {}, seen.size), ' / ' + totalCards + ' 张')),
       h('nav', { className:'modes', 'aria-label':'英语玩法' },
         ...[['practice','抽卡学词'],['quiz','随机认读挑战']].map(([id,label]) => h('button', { type:'button',
