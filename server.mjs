@@ -20,6 +20,7 @@ const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.wav': 'audio/wav',
   '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
   '.ico': 'image/x-icon',
@@ -34,7 +35,7 @@ const SECURITY_HEADERS = {
 };
 
 function isAllowedPublicPath(pathname) {
-  if (pathname === '/index.html') return true;
+  if (pathname === '/index.html' || pathname === '/english.html') return true;
   if (pathname.startsWith('/src/') || pathname.startsWith('/styles/')) {
     const segments = pathname.split('/').filter(Boolean);
     // Reject hidden files/dirs (dotfiles) and path traversal segments

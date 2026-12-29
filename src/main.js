@@ -344,6 +344,8 @@ function renderHub() {
   );
 
   appMain.appendChild(banner);
+  appMain.appendChild(h('a', { className: 'english-entry', href: './english.html' },
+    h('span', {}, 'Aa　英语嘉年华'), h('span', {}, '去抽单词卡 →')));
   appMain.appendChild(grid);
 }
 
