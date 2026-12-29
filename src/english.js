@@ -1,9 +1,23 @@
-import { cardKey, readSeen, rememberCard } from './core/englishCollection.js?v=2.0.0';
+import { cardKey, readSeen, rememberCard } from './core/englishCollection.js?v=2.1.0';
 import { h } from './core/dom.js';
 import { letters, vocabulary, totalCards, makeDeck, illustrations, recallMessage } from './logic/englishCards.js?v=1.15.0';
-import { animalAction, createEnglishAudio } from './core/englishAudio.js?v=1.15.0';
+import { animalAction, createEnglishAudio } from './core/englishAudio.js?v=2.1.0';
 
 const button = (label, fn, className = '') => h('button', { type:'button', className, onClick:fn }, label);
+function dictionaryLink(word) {
+  const headword = word === 'grapes' ? 'grape' : word.toLowerCase();
+  const slug = encodeURIComponent(headword.replaceAll(' ', '-'));
+  return h('a', { className: 'dictionary-link', target: '_blank', rel: 'noopener noreferrer',
+    href: 'https://dictionary.cambridge.org/us/dictionary/english/' + slug + (word === 'A' ? '?q=a-a' : ''),
+    'aria-label': word + '，打开剑桥词典，点 US 听美音' },
+    word === 'grapes' ? '去剑桥听 grape（单数）↗' : '剑桥词典 · 点 US 听 ↗');
+}
+
+function letterTools(letter, audio) {
+  return h('div', { className: 'letter-tools' },
+    button('听字母 ♪', () => audio.speak(letter), 'quiet'), dictionaryLink(letter));
+}
+
 function illustration([word,, symbol]) {
   const tile = illustrations.get(word);
   if (tile) return h('span', { className:'word-picture sheet-' + tile.page, 'aria-hidden':'true',
@@ -60,12 +74,13 @@ function mountEnglish(root) {
     actor.classList.add('moving');
     const wordCard = h('article', { className:'word-card', 'aria-label':letter + ' 的单词卡' },
       h('div', { className:'card-top' }, h('strong', { lang:'en' }, letter + letter.toLowerCase()),
-        button('听字母 ♪', () => audio.speak('letter ' + letter), 'quiet')),
+        letterTools(letter, audio)),
       scene,
       h('div', { className:'word-caption', 'aria-live':'polite' },
         h('h2', {}, spelling(word, letter)), h('p', {}, meaning)),
       h('div', { className:'card-tools' }, button('▷ 听单词', () => { animate(); audio.speak(word); }, 'listen'),
-        action ? button(action.label, () => { animate(); audio.effect(action.effect); }, 'quiet') : null));
+        action ? button(action.label, () => { animate(); audio.effect(action.effect); }, 'quiet') : null),
+      dictionaryLink(word));
     const options = letters.map(l => h('button', { type:'button', lang:'en', 'aria-pressed':String(letter === l),
       'aria-label':'抽 ' + l + ' 的词卡', onClick:() => draw(l) }, l, h('small', {}, l.toLowerCase())));
     const currentSeen = vocabulary[letter].filter(([w]) => seen.has(cardKey(letter,w))).length;
@@ -89,8 +104,10 @@ function mountEnglish(root) {
       h('p', {}, '先读出这个字母，再说出 3 个相关单词。还能想到第 4 个吗？'),
       button('说好了，翻卡核对 →', reveal, 'primary'));
     const reference = h('div', { className:'reference-grid', 'aria-label':'参考词卡' },
-      ...vocabulary[l].map(c => h('button', { type:'button', className:'mini-card', 'aria-label':'听 ' + c[0],
-        onClick:() => audio.speak(c[0]) }, illustration(c), h('b', {}, spelling(c[0], l)), h('small', {}, c[1]))));
+      ...vocabulary[l].map(c => h('div', { className:'reference-word' },
+        h('button', { type:'button', className:'mini-card', 'aria-label':'听 ' + c[0],
+          onClick:() => audio.speak(c[0]) }, illustration(c), h('b', {}, spelling(c[0], l)), h('small', {}, c[1])),
+        dictionaryLink(c[0]))));
     const next = button('记下这一轮', () => { quiz.stage = 'result'; render(); }, 'primary');
     function choices(title, values, field) {
       return h('fieldset', {}, h('legend', {}, title), ...values.map(([value,label]) =>
@@ -100,7 +117,7 @@ function mountEnglish(root) {
     next.disabled = quiz.read === null || quiz.count === null;
     return h('section', { className:'quiz-card' }, h('div', { className:'panel-head' },
       h('h2', {}, l + l.toLowerCase() + ' · ' + (quiz.stage === 'result' ? '挑战结果' : '参考词卡')),
-      button('听字母 ♪', () => audio.speak('letter ' + l), 'quiet')),
+      letterTools(l, audio)),
       reference,
       quiz.stage === 'result' ? h('div', { className:'quiz-result', role:'status' },
         h('p', {}, recallMessage(quiz.read, quiz.count)), button('挑战下一个字母 →', newQuiz, 'primary')) :

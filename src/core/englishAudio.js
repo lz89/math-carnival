@@ -34,8 +34,10 @@ export function animalAction(word) {
 }
 
 export function createEnglishAudio(notice) {
-  let ctx, currentClip, watchdog, revision = 0, preferClips = false;
+  let ctx, currentClip, watchdog, revision = 0;
+  let retryWithClip = false;
   const synth = window.speechSynthesis;
+  synth?.getVoices(); // Some browsers load the list asynchronously after this first request.
   const sources = new Set();
   function stop() {
     revision++;
@@ -51,19 +53,30 @@ export function createEnglishAudio(notice) {
     const token = revision;
     function playClip() {
       if (token !== revision || currentClip) return;
-      preferClips = true;
       clearTimeout(watchdog);
+      const letter = /^[A-Z]$/.test(text);
+      const file = letter ? 'letter-' + text.toLowerCase() : text.toLowerCase().replaceAll(' ', '-');
+      currentClip = new Audio('./src/assets/english/voice/' + file + '.wav' + (letter ? '?v=2.1.0' : ''));
       synth?.cancel();
-      currentClip = new Audio('./src/assets/english/voice/' + text.toLowerCase().replaceAll(' ', '-') + '.wav');
       currentClip.play().catch(() => {
-        if (token === revision) notice('声音还没播出来，再点一次听读音。');
+        if (token === revision) {
+          retryWithClip = true;
+          notice('再点一次，播放本机读音。');
+        }
       });
     }
+    if (/^[A-Z]$/.test(text) || retryWithClip) {
+      retryWithClip = false;
+      playClip();
+      return;
+    }
     const voices = synth?.getVoices() || [];
-    const voice = voices.find(v => v.lang === 'en-US') || voices.find(v => /^en[-_]/i.test(v.lang));
-    if (preferClips || !voice || !window.SpeechSynthesisUtterance) { playClip(); return; }
+    const american = voices.filter(v => /^en[-_]US$/i.test(v.lang));
+    const voice = american.find(v => /natural|enhanced|premium|neural/i.test(v.name)) ||
+      american.find(v => v.default) || american[0];
+    if (!voice || !window.SpeechSynthesisUtterance) { playClip(); return; }
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.voice = voice; utterance.lang = voice.lang; utterance.rate = .83;
+    utterance.voice = voice; utterance.lang = voice.lang; utterance.rate = .92;
     utterance.onstart = () => { if (token === revision) clearTimeout(watchdog); };
     utterance.onerror = () => { if (token === revision) playClip(); };
     watchdog = setTimeout(playClip, 1400);

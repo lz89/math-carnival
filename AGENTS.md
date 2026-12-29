@@ -35,9 +35,10 @@ node server.mjs --host 0.0.0.0 --port 4173
 
 ## 4. 自动发布与上线流程（Git Push 即发布）
 本仓库已绑定两套自动部署，**只需推送到 `origin/main` 即可双端自动更新，无需手动操作控制台**：
-- **主访问地址（腾讯云 EdgeOne Makers，已开启强制 HTTPS）**：`https://math-carnival.lzhang.xyz`
+- **旧域名与进度迁移来源（腾讯云 EdgeOne Makers，已开启强制 HTTPS）**：`https://math-carnival.lzhang.xyz`
   - 对应 EdgeOne Makers 项目：`math-carnival-global`（全球可用区不含中国大陆，直连 GitHub `lz89/math-carnival` 的 `main` 分支）
   - DNS 托管在 Cloudflare（`lzhang.xyz` → `CNAME math-carnival` 灰云直连 `math-carnival.lzhang.xyz.pages.dnsoe6.com`）
+- **目标主域名**：`playlearn.lzhang.xyz`，在同一项目绑定生产环境后按控制台提示在 Cloudflare 配置验证记录和仅 DNS 的 CNAME，并核实 HTTPS。旧域名及备用站保留原页面，供家长读取同源进度。
 - **备用地址（GitHub Pages）**：`https://lz89.github.io/math-carnival/`
 
 每次发布网站内容改动时，同步递增 `package.json` 和 `index.html` 页脚的版本号（新功能升次版本，修复升补丁版本），随改动一起提交。线上静态资源有长期缓存：更新 CSS 或 JS 时，将对应引用的 `?v=` 改为新版本号；修改 JS 模块时，沿导入链逐层更新引用，直到对应 HTML 页面的入口。刷新后可在大厅或游戏页底端核对版本。

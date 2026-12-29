@@ -1,4 +1,6 @@
-const STORAGE_KEY = 'math_carnival_progress_v1';
+export const STORAGE_KEY = 'math_carnival_progress_v1';
+
+export const transferSourceKey = 'playlearn_transfer_source_v1';
 
 function createDefaultState() {
   return {
@@ -10,14 +12,20 @@ function createDefaultState() {
   };
 }
 
-function sanitizeStampRecord(raw) {
+export function sanitizeStampRecord(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const passedAt = typeof raw.passedAt === 'number' && Number.isFinite(raw.passedAt) ? raw.passedAt : Date.now();
   const bestNote = typeof raw.bestNote === 'string' && raw.bestNote.trim() ? raw.bestNote.slice(0, 60) : '已过关';
   const lastNote = typeof raw.lastNote === 'string' && raw.lastNote.trim() ? raw.lastNote.slice(0, 60) : bestNote;
   const bestScore = typeof raw.bestScore === 'number' && Number.isFinite(raw.bestScore) ? raw.bestScore : null;
   const count = typeof raw.count === 'number' && Number.isInteger(raw.count) && raw.count > 0 ? raw.count : 1;
-  return { passedAt, bestNote, lastNote, bestScore, count };
+  const stamp = { passedAt, bestNote, lastNote, bestScore, count };
+  if (raw.importedCounts) {
+    const entries = Object.entries(raw.importedCounts).filter(([id, n]) =>
+      /^[a-f0-9]{32}$/.test(id) && Number.isSafeInteger(n) && n > 0);
+    if (entries.length) stamp.importedCounts = Object.fromEntries(entries);
+  }
+  return stamp;
 }
 
 export function readStoredProgress() {
@@ -30,7 +38,7 @@ export function readStoredProgress() {
     if (parsed && typeof parsed.stamps === 'object' && parsed.stamps) {
       for (const [gameId, rec] of Object.entries(parsed.stamps)) {
         const clean = sanitizeStampRecord(rec);
-        if (clean) stamps[gameId] = clean;
+        if (clean && !Object.hasOwn(Object.prototype, gameId)) stamps[gameId] = clean;
       }
     }
     return {
@@ -48,6 +56,13 @@ export function readStoredProgress() {
 // Authoritative in-memory session state (survives localStorage write errors!)
 let memoryState = readStoredProgress();
 let persistedOk = true;
+
+function refreshBeforeWrite() {
+  if (!persistedOk || typeof window === 'undefined') return;
+  try {
+    if (window.localStorage.getItem(STORAGE_KEY) !== null) memoryState = readStoredProgress();
+  } catch { /* Keep this session's state when storage is unavailable. */ }
+}
 
 function persistToStorage() {
   try {
@@ -79,6 +94,7 @@ export const progressStore = {
   },
   // `score` is a comparable numeric quality metric where HIGHER is better (e.g., tower height, or -elapsedMs, or -mistakes)
   recordPass(gameId, bestNote = '已过关', score = null) {
+    refreshBeforeWrite();
     const prev = memoryState.stamps[gameId];
     const hasNewScore = typeof score === 'number' && Number.isFinite(score);
     const hasPrevScore = prev && typeof prev.bestScore === 'number' && Number.isFinite(prev.bestScore);
@@ -102,6 +118,7 @@ export const progressStore = {
     }
 
     memoryState.stamps[gameId] = {
+      ...(prev?.importedCounts && { importedCounts: prev.importedCounts }),
       passedAt: Date.now(),
       bestNote: chosenBestNote,
       lastNote: bestNote || '已过关',
@@ -113,13 +130,17 @@ export const progressStore = {
     return { stamps: structuredClone(memoryState.stamps), persisted };
   },
   resetAllStamps() {
+    refreshBeforeWrite();
     memoryState.stamps = {};
-    persistToStorage();
+    if (persistToStorage()) {
+      try { window.localStorage.removeItem(transferSourceKey); } catch { /* Stamps were cleared. */ }
+    }
   },
   getSettings() {
     return { ...memoryState.settings };
   },
   updateSettings(partial) {
+    refreshBeforeWrite();
     memoryState.settings = { ...memoryState.settings, ...partial };
     persistToStorage();
     return { ...memoryState.settings };

@@ -35,7 +35,7 @@ const SECURITY_HEADERS = {
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
 };
 
-const publicPages = new Set(['/index.html', ...subjects.map(subject => '/' + subject.page)]);
+const publicPages = new Set(['/index.html', '/transfer.html', ...subjects.map(subject => '/' + subject.page)]);
 
 function isAllowedPublicPath(pathname) {
   if (publicPages.has(pathname)) return true;

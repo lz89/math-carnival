@@ -56,3 +56,15 @@
   .world-main {padding:13px 12px 0}
   .cover-copy p {font-size:13px;margin-top:9px}
 }
+.move-link {color:inherit;text-underline-offset:3px}
+.transfer-panel {max-width:35rem;margin:clamp(20px,7vw,80px) auto;padding:clamp(20px,5vw,36px);
+  background:var(--world-cream);border:1px solid #d4dccb;border-radius:20px;line-height:1.65}
+.transfer-panel h1 {margin:0;font-size:clamp(24px,5vw,34px)}
+.transfer-panel a {color:var(--world-leaf)}
+#transfer-controls {display:grid;justify-items:start;gap:12px}
+#transfer-controls button,.transfer-panel .transfer-action {cursor:pointer;display:inline-flex;align-items:center;
+  min-height:44px;font:inherit;border:1px solid #356349;border-radius:12px;padding:8px 16px;background:white;color:var(--world-leaf)}
+#transfer-controls button:first-child,.transfer-panel .transfer-action {background:var(--world-leaf);color:white}
+#transfer-controls input {display:block;max-width:100%;margin-top:6px}
+#transfer-status {font-size:15px}
+#transfer-controls button:disabled {color:#4b5f52;background:#e8ede4;cursor:default}

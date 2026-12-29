@@ -61,3 +61,34 @@ test('Recall feedback separates recognizing the letter from the number of words 
   assert.match(recallMessage(true,3),/第 4 个/);
   assert.match(recallMessage(true,4),/4 个以上/);
 });
+
+test('Letters always play the single-letter clip and words prefer a natural US voice', async () => {
+  const spoken = [], clips = [];
+  let voices = [{ name: 'Basic', lang: 'en-US' }, { name: 'Enhanced', lang: 'en_US' }];
+  globalThis.window = { speechSynthesis: { getVoices: () => voices, cancel() {},
+    speak(utterance) { spoken.push(utterance); utterance.onstart(); } } };
+  window.SpeechSynthesisUtterance = globalThis.SpeechSynthesisUtterance = class {
+    constructor(text) { this.text = text; }
+  };
+  globalThis.Audio = class {
+    constructor(url) { clips.push(url); }
+    play() { return Promise.resolve(); }
+    pause() {}
+  };
+  const { createEnglishAudio } = await import('../src/core/englishAudio.js');
+  const player = createEnglishAudio(assert.fail);
+  try {
+    player.speak('ant');
+    assert.equal(spoken[0].text, 'ant');
+    assert.equal(spoken[0].voice.name, 'Enhanced');
+    for (const letter of letters) player.speak(letter);
+    assert.equal(spoken.length, 1);
+    assert.deepEqual(clips, letters.map(l => './src/assets/english/voice/letter-' + l.toLowerCase() + '.wav?v=2.1.0'));
+    voices = [{ name: 'Natural', lang: 'en-US' }];
+    player.speak('apple');
+    assert.equal(spoken.at(-1).text, 'apple');
+  } finally {
+    player.destroy();
+    delete globalThis.Audio; delete globalThis.SpeechSynthesisUtterance; delete globalThis.window;
+  }
+});

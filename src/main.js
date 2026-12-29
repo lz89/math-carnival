@@ -1,6 +1,6 @@
 import { GAMES } from './games/registry.js?v=1.12.0';
 import { sfx } from './core/sound.js';
-import { progressStore } from './core/storage.js?v=2.0.0';
+import { progressStore } from './core/storage.js?v=2.1.0';
 import { launchConfetti } from './core/confetti.js';
 import { h, clearEl, createSvgFromStatic } from './core/dom.js';
 
