@@ -109,11 +109,12 @@ test('Original audio buttons always retry Cambridge and the backup requires its 
     const word = clips.at(-1);
     assert.equal(word.src, pronunciationUrl('dove'));
     word.onplaying();
-    assert.equal(notices.at(-1), '');
+    assert.ok(notices.every(message => message === ''), 'Original audio should load and play without flashing a notice');
     word.onerror();
     assert.match(notices.at(-1), /原声/);
     const previousBackup = backup;
     player.speak('dove');
+    assert.equal(notices.at(-1), '', 'Retry clears the previous error immediately');
     assert.equal(clips.at(-1).src, pronunciationUrl('dove'));
     const count = clips.length;
     previousBackup();

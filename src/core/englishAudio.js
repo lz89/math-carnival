@@ -81,7 +81,7 @@ export function createEnglishAudio(notice) {
       clearTimeout(loadTimer);
       notice(useBackup ? '正在播放本机备用读音。' : '');
     };
-    notice(useBackup ? '正在加载本机备用读音…' : '正在加载剑桥美音…');
+    notice(useBackup ? '正在加载本机备用读音…' : '');
     clip.src = useBackup ? './src/assets/english/voice/' + file + '.wav?v=2.2.0' : official;
     loadTimer = setTimeout(() => failed('录音加载超时。'), 8000);
     clip.play().catch(error => {

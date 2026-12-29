@@ -1,7 +1,7 @@
 import { cardKey, readSeen, rememberCard } from './core/englishCollection.js?v=2.2.0';
 import { h } from './core/dom.js';
 import { letters, vocabulary, totalCards, makeDeck, illustrations, recallMessage } from './logic/englishCards.js?v=2.2.0';
-import { animalAction, createEnglishAudio } from './core/englishAudio.js?v=2.2.1';
+import { animalAction, createEnglishAudio } from './core/englishAudio.js?v=2.2.2';
 
 const button = (label, fn, className = '') => h('button', { type:'button', className, onClick:fn }, label);
 function letterButton(letter, audio) {
