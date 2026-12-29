@@ -21,6 +21,7 @@ const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.mp3': 'audio/mpeg',
   '.wav': 'audio/wav',
   '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
@@ -32,7 +33,7 @@ const SECURITY_HEADERS = {
   'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'no-referrer',
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' https://dictionary.cambridge.org/us/media/english/us_pron/ https://dictionary.cambridge.org/media/english/us_pron/; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
 };
 
 const publicPages = new Set(['/index.html', '/transfer.html', ...subjects.map(subject => '/' + subject.page)]);

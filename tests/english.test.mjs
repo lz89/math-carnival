@@ -67,9 +67,11 @@ test('Recall feedback separates recognizing the letter from the number of words 
 test('The Cambridge US catalog covers every word and isolated letter, including homographs', () => {
   const words = new Set([...letters, ...Object.values(vocabulary).flat().map(([word]) => word)]);
   for (const word of words) {
-    const url = new URL(pronunciationUrl(word));
-    assert.equal(url.origin, 'https://dictionary.cambridge.org');
-    assert.match(url.pathname, /^\/(?:us\/)?media\/english\/us_pron\/[-\w/]+\.mp3$/);
+    const url = pronunciationUrl(word);
+    assert.match(url, /^\.\/src\/assets\/english\/cambridge-us\/[-\w]+\.mp3$/);
+    const recording = readFileSync(new URL('../' + url, import.meta.url));
+    assert.equal(recording.toString('ascii', 0, 3), 'ID3', word);
+    assert.ok(recording.length > 1400, word);
   }
   assert.match(pronunciationUrl('A'), /a_01_00\.mp3$/);
   assert.match(pronunciationUrl('W'), /w\.mp3$/);
@@ -80,16 +82,23 @@ test('The Cambridge US catalog covers every word and isolated letter, including 
   assert.ok(isKnownCard('G/grapes'));
 });
 
-test('Playback starts with Cambridge US audio. A failed recording offers a local retry for that word only', () => {
+test('Original audio buttons always retry Cambridge and the backup requires its own current action', async () => {
   const clips = [], notices = [];
+  let blocked = false;
   globalThis.Audio = class {
     constructor() { clips.push(this); }
-    play() { return Promise.resolve(); }
+    play() {
+      return blocked ? Promise.reject(new DOMException('Blocked', 'NotAllowedError')) : Promise.resolve();
+    }
     pause() { this.paused = true; }
     removeAttribute() {}
     load() {}
   };
-  const player = createEnglishAudio(message => notices.push(message));
+  let backup;
+  const player = createEnglishAudio((message, action) => {
+    notices.push(message);
+    backup = action;
+  });
   try {
     player.speak('Z');
     const first = clips.at(-1), oldError = first.onerror;
@@ -102,9 +111,20 @@ test('Playback starts with Cambridge US audio. A failed recording offers a local
     word.onplaying();
     assert.equal(notices.at(-1), '');
     word.onerror();
-    assert.match(notices.at(-1), /备用/);
+    assert.match(notices.at(-1), /原声/);
+    const previousBackup = backup;
     player.speak('dove');
+    assert.equal(clips.at(-1).src, pronunciationUrl('dove'));
+    const count = clips.length;
+    previousBackup();
+    assert.equal(clips.length, count);
+    clips.at(-1).onerror();
+    backup();
     assert.match(clips.at(-1).src, /voice\/dove\.wav/);
+    assert.match(notices.at(-1), /加载/);
+    clips.at(-1).onerror();
+    assert.match(notices.at(-1), /备用读音/);
+    assert.equal(backup, undefined);
     player.speak('A');
     assert.equal(clips.at(-1).src, pronunciationUrl('A'));
     clips.at(-1).onerror();
@@ -113,6 +133,11 @@ test('Playback starts with Cambridge US audio. A failed recording offers a local
     clips.at(-1).onended();
     assert.equal(notices.at(-1), '');
     assert.equal(clips.at(-1).onerror, null);
+    blocked = true;
+    player.speak('Z');
+    await Promise.resolve();
+    assert.match(notices.at(-1), /浏览器暂未允许/);
+    assert.equal(backup, undefined);
   } finally {
     player.destroy();
     delete globalThis.Audio;

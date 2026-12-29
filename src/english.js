@@ -1,21 +1,11 @@
 import { cardKey, readSeen, rememberCard } from './core/englishCollection.js?v=2.2.0';
 import { h } from './core/dom.js';
 import { letters, vocabulary, totalCards, makeDeck, illustrations, recallMessage } from './logic/englishCards.js?v=2.2.0';
-import { animalAction, createEnglishAudio } from './core/englishAudio.js?v=2.2.0';
+import { animalAction, createEnglishAudio } from './core/englishAudio.js?v=2.2.1';
 
 const button = (label, fn, className = '') => h('button', { type:'button', className, onClick:fn }, label);
-function dictionaryLink(word) {
-  const headword = word.toLowerCase();
-  const slug = encodeURIComponent(headword.replaceAll(' ', '-'));
-  return h('a', { className: 'dictionary-link', target: '_blank', rel: 'noopener noreferrer',
-    href: 'https://dictionary.cambridge.org/us/dictionary/english/' + slug + (word === 'A' ? '?q=a-a' : ''),
-    'aria-label': word + '，查看剑桥词典词条' },
-    '剑桥词典 ↗');
-}
-
-function letterTools(letter, audio) {
-  return h('div', { className: 'letter-tools' },
-    button('听字母 ♪', () => audio.speak(letter), 'quiet'), dictionaryLink(letter));
+function letterButton(letter, audio) {
+  return button('听字母原声', () => audio.speak(letter), 'listen letter-listen');
 }
 
 function illustration([word,, symbol]) {
@@ -37,7 +27,10 @@ function mountEnglish(root) {
   const randomLetter = makeDeck(letters);
   const quizLetters = makeDeck(letters);
   const notice = h('p', { className:'audio-notice', role:'status' });
-  const audio = createEnglishAudio(message => { notice.textContent = message; });
+  const audio = createEnglishAudio((message, playBackup) => {
+    notice.textContent = message;
+    if (playBackup) notice.append(' ', button('听备用合成音', playBackup, 'quiet'));
+  });
   let mode = 'practice', letter = 'A', card, quiz;
   function stop() { audio.stop(); notice.textContent = ''; }
   function draw(l) {
@@ -69,18 +62,19 @@ function mountEnglish(root) {
       void actor.offsetWidth;
       actor.classList.add('moving');
     }
-    const scene = h('button', { type:'button', className:'picture-stage', 'aria-label':meaning + '，' + (action?.label || '听单词'),
-      onClick:() => { animate(); if (action) audio.effect(action.effect); else audio.speak(word); } }, actor);
+    function hearWord() { animate(); audio.speak(word); }
+    const scene = h('button', { type:'button', className:'picture-stage', 'aria-label':'听 ' + word + ' 的剑桥原声',
+      onClick:hearWord }, actor);
     actor.classList.add('moving');
     const wordCard = h('article', { className:'word-card', 'aria-label':letter + ' 的单词卡' },
       h('div', { className:'card-top' }, h('strong', { lang:'en' }, letter + letter.toLowerCase()),
-        letterTools(letter, audio)),
+        letterButton(letter, audio)),
       scene,
       h('div', { className:'word-caption', 'aria-live':'polite' },
         h('h2', {}, spelling(word, letter)), h('p', {}, meaning)),
-      h('div', { className:'card-tools' }, button('▷ 听单词', () => { animate(); audio.speak(word); }, 'listen'),
+      h('div', { className:'card-tools' }, button('听单词原声', hearWord, 'listen word-listen'),
         action ? button(action.label, () => { animate(); audio.effect(action.effect); }, 'quiet') : null),
-      dictionaryLink(word), notice);
+      notice);
     const options = letters.map(l => h('button', { type:'button', lang:'en', 'aria-pressed':String(letter === l),
       'aria-label':'抽 ' + l + ' 的词卡', onClick:() => draw(l) }, l, h('small', {}, l.toLowerCase())));
     const currentSeen = vocabulary[letter].filter(([w]) => seen.has(cardKey(letter,w))).length;
@@ -104,10 +98,10 @@ function mountEnglish(root) {
       h('p', {}, '先读出这个字母，再说出 3 个相关单词。还能想到第 4 个吗？'),
       button('说好了，翻卡核对 →', reveal, 'primary'));
     const reference = h('div', { className:'reference-grid', 'aria-label':'参考词卡' },
-      ...vocabulary[l].map(c => h('div', { className:'reference-word' },
-        h('button', { type:'button', className:'mini-card', 'aria-label':'听 ' + c[0],
-          onClick:() => audio.speak(c[0]) }, illustration(c), h('b', {}, spelling(c[0], l)), h('small', {}, c[1])),
-        dictionaryLink(c[0]))));
+      ...vocabulary[l].map(c => h('button', { type:'button', className:'mini-card',
+        'aria-label':'听 ' + c[0] + ' 的剑桥原声', onClick:() => audio.speak(c[0]) },
+        illustration(c), h('b', {}, spelling(c[0], l)), h('small', {}, c[1]),
+        h('span', { className:'mini-listen', 'aria-hidden':'true' }, '▷ 听原声'))));
     const next = button('记下这一轮', () => { stop(); quiz.stage = 'result'; render(); }, 'primary');
     function choices(title, values, field) {
       return h('fieldset', {}, h('legend', {}, title), ...values.map(([value,label]) =>
@@ -117,7 +111,7 @@ function mountEnglish(root) {
     next.disabled = quiz.read === null || quiz.count === null;
     return h('section', { className:'quiz-card' }, h('div', { className:'panel-head' },
       h('h2', {}, l + l.toLowerCase() + ' · ' + (quiz.stage === 'result' ? '挑战结果' : '参考词卡')),
-      letterTools(l, audio)),
+      letterButton(l, audio)),
       reference, notice,
       quiz.stage === 'result' ? h('div', { className:'quiz-result', role:'status' },
         h('p', {}, recallMessage(quiz.read, quiz.count)), button('挑战下一个字母 →', newQuiz, 'primary')) :

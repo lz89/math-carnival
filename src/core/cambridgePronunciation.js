@@ -1,5 +1,5 @@
-// Official US recordings matched to the headwords on Cambridge's pronunciation pages.
-const origin = 'https://dictionary.cambridge.org';
+// Source paths on dictionary.cambridge.org identify the licensed US recordings.
+// Each bundled copy retains the publisher's filename.
 const recordings = {
   'A': '/us/media/english/us_pron/a/a_0/a_01_/a_01_00.mp3',
   'B': '/us/media/english/us_pron/b/b__/b____/b.mp3',
@@ -138,5 +138,7 @@ const recordings = {
 };
 
 export function pronunciationUrl(word) {
-  return Object.hasOwn(recordings, word) ? origin + recordings[word] : null;
+  if (!Object.hasOwn(recordings, word)) return null;
+  const filename = recordings[word].split('/').pop();
+  return './src/assets/english/cambridge-us/' + filename;
 }

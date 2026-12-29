@@ -1,4 +1,4 @@
-import { pronunciationUrl } from './cambridgePronunciation.js?v=2.2.0';
+import { pronunciationUrl } from './cambridgePronunciation.js?v=2.2.1';
 
 // Short synthesized animal calls and action sounds. Quiet animals get a movement sound.
 const effects = {
@@ -36,12 +36,11 @@ export function animalAction(word) {
 }
 
 export function createEnglishAudio(notice) {
-  let ctx, currentClip, loadTimer, retryWord, revision = 0;
+  let ctx, currentClip, loadTimer, revision = 0;
   const sources = new Set();
   function stop() {
     revision++;
     clearTimeout(loadTimer);
-    retryWord = null;
     if (currentClip) {
       currentClip.onplaying = currentClip.onended = currentClip.onerror = null;
       currentClip.pause();
@@ -52,8 +51,7 @@ export function createEnglishAudio(notice) {
     for (const source of sources) source.stop();
     sources.clear();
   }
-  function speak(text) {
-    const useBackup = retryWord === text;
+  function speak(text, useBackup = false) {
     stop();
     const official = pronunciationUrl(text);
     if (!official) {
@@ -63,17 +61,16 @@ export function createEnglishAudio(notice) {
     const file = /^[A-Z]$/.test(text) ? 'letter-' + text.toLowerCase() : text.toLowerCase().replaceAll(' ', '-');
     const clip = new Audio();
     currentClip = clip;
-    function failed() {
+    const unavailable = useBackup ? '备用读音暂时无法播放。' : '原声文件暂时无法播放。';
+    function failed(message, offerBackup = !useBackup) {
       if (clip !== currentClip) return;
       stop();
-      if (useBackup) {
-        notice('暂时无法播放，请检查设备声音，或打开词典试听。');
-      } else {
-        retryWord = text;
-        notice('剑桥录音暂时连不上。再点一次，听本机备用读音。');
-      }
+      const failedRevision = revision;
+      notice(message + ' 再点原声按钮试试。', offerBackup ? () => {
+        if (revision === failedRevision) speak(text, true);
+      } : undefined);
     }
-    clip.onerror = failed;
+    clip.onerror = () => failed(unavailable);
     clip.onended = () => {
       if (clip !== currentClip) return;
       stop();
@@ -84,10 +81,13 @@ export function createEnglishAudio(notice) {
       clearTimeout(loadTimer);
       notice(useBackup ? '正在播放本机备用读音。' : '');
     };
-    notice(useBackup ? '正在播放本机备用读音。' : '正在加载剑桥美音…');
+    notice(useBackup ? '正在加载本机备用读音…' : '正在加载剑桥美音…');
     clip.src = useBackup ? './src/assets/english/voice/' + file + '.wav?v=2.2.0' : official;
-    loadTimer = setTimeout(failed, 8000);
-    clip.play().catch(failed);
+    loadTimer = setTimeout(() => failed('录音加载超时。'), 8000);
+    clip.play().catch(error => {
+      if (error?.name === 'NotAllowedError') failed('浏览器暂未允许播放声音。', false);
+      else failed(unavailable);
+    });
   }
   async function effect(id) {
     stop();
