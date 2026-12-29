@@ -1,5 +1,5 @@
 import { STORAGE_KEY, transferSourceKey, sanitizeStampRecord } from './storage.js?v=2.1.0';
-import { seenStorageKey, isKnownCard } from './englishCollection.js?v=2.1.0';
+import { seenStorageKey, isKnownCard } from './englishCollection.js?v=2.2.0';
 import { GAMES } from '../games/registry.js?v=1.12.0';
 
 const format = 'playlearn-progress-v1';

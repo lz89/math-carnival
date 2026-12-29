@@ -2,8 +2,8 @@ import { h } from '../core/dom.js';
 import { subjects } from './subjects.js?v=2.1.0';
 import { GAMES } from '../games/registry.js?v=1.12.0';
 import { readStoredProgress } from '../core/storage.js?v=2.1.0';
-import { readSeen } from '../core/englishCollection.js?v=2.1.0';
-import { totalCards } from '../logic/englishCards.js?v=1.15.0';
+import { readSeen } from '../core/englishCollection.js?v=2.2.0';
+import { totalCards } from '../logic/englishCards.js?v=2.2.0';
 
 const summaries = {
   math: () => {

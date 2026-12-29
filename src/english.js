@@ -1,16 +1,16 @@
-import { cardKey, readSeen, rememberCard } from './core/englishCollection.js?v=2.1.0';
+import { cardKey, readSeen, rememberCard } from './core/englishCollection.js?v=2.2.0';
 import { h } from './core/dom.js';
-import { letters, vocabulary, totalCards, makeDeck, illustrations, recallMessage } from './logic/englishCards.js?v=1.15.0';
-import { animalAction, createEnglishAudio } from './core/englishAudio.js?v=2.1.0';
+import { letters, vocabulary, totalCards, makeDeck, illustrations, recallMessage } from './logic/englishCards.js?v=2.2.0';
+import { animalAction, createEnglishAudio } from './core/englishAudio.js?v=2.2.0';
 
 const button = (label, fn, className = '') => h('button', { type:'button', className, onClick:fn }, label);
 function dictionaryLink(word) {
-  const headword = word === 'grapes' ? 'grape' : word.toLowerCase();
+  const headword = word.toLowerCase();
   const slug = encodeURIComponent(headword.replaceAll(' ', '-'));
   return h('a', { className: 'dictionary-link', target: '_blank', rel: 'noopener noreferrer',
     href: 'https://dictionary.cambridge.org/us/dictionary/english/' + slug + (word === 'A' ? '?q=a-a' : ''),
-    'aria-label': word + '，打开剑桥词典，点 US 听美音' },
-    word === 'grapes' ? '去剑桥听 grape（单数）↗' : '剑桥词典 · 点 US 听 ↗');
+    'aria-label': word + '，查看剑桥词典词条' },
+    '剑桥词典 ↗');
 }
 
 function letterTools(letter, audio) {
@@ -80,7 +80,7 @@ function mountEnglish(root) {
         h('h2', {}, spelling(word, letter)), h('p', {}, meaning)),
       h('div', { className:'card-tools' }, button('▷ 听单词', () => { animate(); audio.speak(word); }, 'listen'),
         action ? button(action.label, () => { animate(); audio.effect(action.effect); }, 'quiet') : null),
-      dictionaryLink(word));
+      dictionaryLink(word), notice);
     const options = letters.map(l => h('button', { type:'button', lang:'en', 'aria-pressed':String(letter === l),
       'aria-label':'抽 ' + l + ' 的词卡', onClick:() => draw(l) }, l, h('small', {}, l.toLowerCase())));
     const currentSeen = vocabulary[letter].filter(([w]) => seen.has(cardKey(letter,w))).length;
@@ -108,7 +108,7 @@ function mountEnglish(root) {
         h('button', { type:'button', className:'mini-card', 'aria-label':'听 ' + c[0],
           onClick:() => audio.speak(c[0]) }, illustration(c), h('b', {}, spelling(c[0], l)), h('small', {}, c[1])),
         dictionaryLink(c[0]))));
-    const next = button('记下这一轮', () => { quiz.stage = 'result'; render(); }, 'primary');
+    const next = button('记下这一轮', () => { stop(); quiz.stage = 'result'; render(); }, 'primary');
     function choices(title, values, field) {
       return h('fieldset', {}, h('legend', {}, title), ...values.map(([value,label]) =>
         h('label', {}, h('input', { type:'radio', name:field, checked:quiz[field] === value,
@@ -118,7 +118,7 @@ function mountEnglish(root) {
     return h('section', { className:'quiz-card' }, h('div', { className:'panel-head' },
       h('h2', {}, l + l.toLowerCase() + ' · ' + (quiz.stage === 'result' ? '挑战结果' : '参考词卡')),
       letterTools(l, audio)),
-      reference,
+      reference, notice,
       quiz.stage === 'result' ? h('div', { className:'quiz-result', role:'status' },
         h('p', {}, recallMessage(quiz.read, quiz.count)), button('挑战下一个字母 →', newQuiz, 'primary')) :
         h('div', { className:'quiz-record' }, h('p', {}, '回想翻卡前的表现，请小朋友或家长记录。其他相关单词也算。'),
@@ -133,7 +133,7 @@ function mountEnglish(root) {
       h('nav', { className:'modes', 'aria-label':'英语玩法' },
         ...[['practice','抽卡学词'],['quiz','随机认读挑战']].map(([id,label]) => h('button', { type:'button',
           'aria-pressed':String(mode === id), onClick:() => switchTo(id) }, label))),
-      mode === 'practice' ? practice() : challenge(), notice);
+      mode === 'practice' ? practice() : challenge());
   }
   draw(letter);
   return { destroy() { audio.destroy(); root.replaceChildren(); }, stop };

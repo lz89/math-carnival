@@ -1,5 +1,5 @@
 import { h } from '../core/dom.js';
-import { exportProgress, validateTransfer, mergeProgress } from '../core/transfer.js?v=2.1.0';
+import { exportProgress, validateTransfer, mergeProgress } from '../core/transfer.js?v=2.2.0';
 
 const destination = 'https://playlearn.lzhang.xyz';
 const sources = new Map([

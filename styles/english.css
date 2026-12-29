@@ -60,6 +60,7 @@ mark {background:transparent;color:var(--orange)}
 .quiz-record legend {font-weight:700;padding:5px}
 .quiz-record label {padding:8px;min-height:42px;border-radius:10px;background:#f0f1e5;display:flex;align-items:center;gap:3px;cursor:pointer}
 .quiz-record label:has(:checked) {background:#d8efda}
+.audio-notice:empty {display:none}
 .audio-notice {text-align:center;color:#8c3b21}
 footer {text-align:center;color:#697569;font-size:12px;padding:24px 0}
 @keyframes hop {40%{transform:translateY(-10%) rotate(-5deg)}70%{transform:translateY(0) scale(1.05,.95)}}

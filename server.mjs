@@ -32,7 +32,7 @@ const SECURITY_HEADERS = {
   'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'no-referrer',
   'Content-Security-Policy':
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' https://dictionary.cambridge.org/us/media/english/us_pron/ https://dictionary.cambridge.org/media/english/us_pron/; object-src 'none'; base-uri 'self'; frame-ancestors 'self'",
 };
 
 const publicPages = new Set(['/index.html', '/transfer.html', ...subjects.map(subject => '/' + subject.page)]);

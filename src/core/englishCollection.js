@@ -1,6 +1,7 @@
-import { letters, vocabulary } from '../logic/englishCards.js?v=1.15.0';
+import { letters, vocabulary } from '../logic/englishCards.js?v=2.2.0';
 
-export const cardKey = (letter, word) => letter + '/' + word;
+// Keep the original collection ID when teaching the dictionary headword grape.
+export const cardKey = (letter, word) => letter === 'G' && word === 'grape' ? 'G/grapes' : letter + '/' + word;
 const knownCards = new Set(letters.flatMap(l => vocabulary[l].map(([word]) => cardKey(l, word))));
 export const seenStorageKey = 'english_carnival_seen_v1';
 export const isKnownCard = id => knownCards.has(id);

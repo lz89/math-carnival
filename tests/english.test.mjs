@@ -2,7 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { vocabulary, illustrations, letters, totalCards, makeDeck, recallMessage } from '../src/logic/englishCards.js';
-import { animalAction } from '../src/core/englishAudio.js';
+import { cardKey, isKnownCard } from '../src/core/englishCollection.js';
+import { pronunciationUrl } from '../src/core/cambridgePronunciation.js';
+import { animalAction, createEnglishAudio } from '../src/core/englishAudio.js';
 
 const classroom = [
   'ant|apple|alligator','bear|bird|ball','cow|cat|car','dog|duck|door','elephant|egg|red',
@@ -62,33 +64,57 @@ test('Recall feedback separates recognizing the letter from the number of words 
   assert.match(recallMessage(true,4),/4 个以上/);
 });
 
-test('Letters always play the single-letter clip and words prefer a natural US voice', async () => {
-  const spoken = [], clips = [];
-  let voices = [{ name: 'Basic', lang: 'en-US' }, { name: 'Enhanced', lang: 'en_US' }];
-  globalThis.window = { speechSynthesis: { getVoices: () => voices, cancel() {},
-    speak(utterance) { spoken.push(utterance); utterance.onstart(); } } };
-  window.SpeechSynthesisUtterance = globalThis.SpeechSynthesisUtterance = class {
-    constructor(text) { this.text = text; }
-  };
+test('The Cambridge US catalog covers every word and isolated letter, including homographs', () => {
+  const words = new Set([...letters, ...Object.values(vocabulary).flat().map(([word]) => word)]);
+  for (const word of words) {
+    const url = new URL(pronunciationUrl(word));
+    assert.equal(url.origin, 'https://dictionary.cambridge.org');
+    assert.match(url.pathname, /^\/(?:us\/)?media\/english\/us_pron\/[-\w/]+\.mp3$/);
+  }
+  assert.match(pronunciationUrl('A'), /a_01_00\.mp3$/);
+  assert.match(pronunciationUrl('W'), /w\.mp3$/);
+  assert.match(pronunciationUrl('Z'), /z\.mp3$/);
+  assert.match(pronunciationUrl('dove'), /dove_01_00\.mp3$/);
+  assert.equal(pronunciationUrl('unknown word'), null);
+  assert.equal(cardKey('G', 'grape'), 'G/grapes');
+  assert.ok(isKnownCard('G/grapes'));
+});
+
+test('Playback starts with Cambridge US audio. A failed recording offers a local retry for that word only', () => {
+  const clips = [], notices = [];
   globalThis.Audio = class {
-    constructor(url) { clips.push(url); }
+    constructor() { clips.push(this); }
     play() { return Promise.resolve(); }
-    pause() {}
+    pause() { this.paused = true; }
+    removeAttribute() {}
+    load() {}
   };
-  const { createEnglishAudio } = await import('../src/core/englishAudio.js');
-  const player = createEnglishAudio(assert.fail);
+  const player = createEnglishAudio(message => notices.push(message));
   try {
-    player.speak('ant');
-    assert.equal(spoken[0].text, 'ant');
-    assert.equal(spoken[0].voice.name, 'Enhanced');
-    for (const letter of letters) player.speak(letter);
-    assert.equal(spoken.length, 1);
-    assert.deepEqual(clips, letters.map(l => './src/assets/english/voice/letter-' + l.toLowerCase() + '.wav?v=2.1.0'));
-    voices = [{ name: 'Natural', lang: 'en-US' }];
-    player.speak('apple');
-    assert.equal(spoken.at(-1).text, 'apple');
+    player.speak('Z');
+    const first = clips.at(-1), oldError = first.onerror;
+    assert.equal(first.src, pronunciationUrl('Z'));
+    player.speak('dove');
+    assert.equal(first.paused, true);
+    oldError();
+    const word = clips.at(-1);
+    assert.equal(word.src, pronunciationUrl('dove'));
+    word.onplaying();
+    assert.equal(notices.at(-1), '');
+    word.onerror();
+    assert.match(notices.at(-1), /备用/);
+    player.speak('dove');
+    assert.match(clips.at(-1).src, /voice\/dove\.wav/);
+    player.speak('A');
+    assert.equal(clips.at(-1).src, pronunciationUrl('A'));
+    clips.at(-1).onerror();
+    player.speak('C');
+    assert.equal(clips.at(-1).src, pronunciationUrl('C'));
+    clips.at(-1).onended();
+    assert.equal(notices.at(-1), '');
+    assert.equal(clips.at(-1).onerror, null);
   } finally {
     player.destroy();
-    delete globalThis.Audio; delete globalThis.SpeechSynthesisUtterance; delete globalThis.window;
+    delete globalThis.Audio;
   }
 });

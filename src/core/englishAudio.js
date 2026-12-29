@@ -1,3 +1,5 @@
+import { pronunciationUrl } from './cambridgePronunciation.js?v=2.2.0';
+
 // Short synthesized animal calls and action sounds. Quiet animals get a movement sound.
 const effects = {
   bark: [245,100,.17,2,.24,'sawtooth',1100], meow: [710,310,.52,1,0,'sawtooth',1550],
@@ -34,56 +36,62 @@ export function animalAction(word) {
 }
 
 export function createEnglishAudio(notice) {
-  let ctx, currentClip, watchdog, revision = 0;
-  let retryWithClip = false;
-  const synth = window.speechSynthesis;
-  synth?.getVoices(); // Some browsers load the list asynchronously after this first request.
+  let ctx, currentClip, loadTimer, retryWord, revision = 0;
   const sources = new Set();
   function stop() {
     revision++;
-    clearTimeout(watchdog);
-    if (synth?.speaking || synth?.pending) synth.cancel();
-    currentClip?.pause();
-    currentClip = null;
+    clearTimeout(loadTimer);
+    retryWord = null;
+    if (currentClip) {
+      currentClip.onplaying = currentClip.onended = currentClip.onerror = null;
+      currentClip.pause();
+      currentClip.removeAttribute('src');
+      currentClip.load();
+      currentClip = null;
+    }
     for (const source of sources) source.stop();
     sources.clear();
   }
   function speak(text) {
+    const useBackup = retryWord === text;
     stop();
-    const token = revision;
-    function playClip() {
-      if (token !== revision || currentClip) return;
-      clearTimeout(watchdog);
-      const letter = /^[A-Z]$/.test(text);
-      const file = letter ? 'letter-' + text.toLowerCase() : text.toLowerCase().replaceAll(' ', '-');
-      currentClip = new Audio('./src/assets/english/voice/' + file + '.wav' + (letter ? '?v=2.1.0' : ''));
-      synth?.cancel();
-      currentClip.play().catch(() => {
-        if (token === revision) {
-          retryWithClip = true;
-          notice('再点一次，播放本机读音。');
-        }
-      });
-    }
-    if (/^[A-Z]$/.test(text) || retryWithClip) {
-      retryWithClip = false;
-      playClip();
+    const official = pronunciationUrl(text);
+    if (!official) {
+      notice('这张卡还没有可用的词典录音。');
       return;
     }
-    const voices = synth?.getVoices() || [];
-    const american = voices.filter(v => /^en[-_]US$/i.test(v.lang));
-    const voice = american.find(v => /natural|enhanced|premium|neural/i.test(v.name)) ||
-      american.find(v => v.default) || american[0];
-    if (!voice || !window.SpeechSynthesisUtterance) { playClip(); return; }
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.voice = voice; utterance.lang = voice.lang; utterance.rate = .92;
-    utterance.onstart = () => { if (token === revision) clearTimeout(watchdog); };
-    utterance.onerror = () => { if (token === revision) playClip(); };
-    watchdog = setTimeout(playClip, 1400);
-    synth.speak(utterance);
+    const file = /^[A-Z]$/.test(text) ? 'letter-' + text.toLowerCase() : text.toLowerCase().replaceAll(' ', '-');
+    const clip = new Audio();
+    currentClip = clip;
+    function failed() {
+      if (clip !== currentClip) return;
+      stop();
+      if (useBackup) {
+        notice('暂时无法播放，请检查设备声音，或打开词典试听。');
+      } else {
+        retryWord = text;
+        notice('剑桥录音暂时连不上。再点一次，听本机备用读音。');
+      }
+    }
+    clip.onerror = failed;
+    clip.onended = () => {
+      if (clip !== currentClip) return;
+      stop();
+      notice('');
+    };
+    clip.onplaying = () => {
+      if (clip !== currentClip) return;
+      clearTimeout(loadTimer);
+      notice(useBackup ? '正在播放本机备用读音。' : '');
+    };
+    notice(useBackup ? '正在播放本机备用读音。' : '正在加载剑桥美音…');
+    clip.src = useBackup ? './src/assets/english/voice/' + file + '.wav?v=2.2.0' : official;
+    loadTimer = setTimeout(failed, 8000);
+    clip.play().catch(failed);
   }
   async function effect(id) {
     stop();
+    notice('');
     const token = revision;
     try {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -118,9 +126,11 @@ export function createEnglishAudio(notice) {
             }
           }
         }
-        sources.add(source);
         source.onended = () => { sources.delete(source); source.disconnect(); filter.disconnect(); gain.disconnect(); };
-        source.connect(filter); source.start(start); source.stop(start+duration);
+        source.connect(filter);
+        source.start(start);
+        sources.add(source);
+        source.stop(start + duration);
       }
     } catch { if (token === revision) notice('请打开设备声音，再点一次。'); }
   }

@@ -6,7 +6,7 @@ export const vocabulary = {
   D: [['dog','狗'], ['duck','鸭子'], ['door','门'], ['drum','鼓','🥁']],
   E: [['elephant','大象'], ['egg','鸡蛋','🥚'], ['red','红色','🔴'], ['ear','耳朵','👂'], ['eye','眼睛','👁️']],
   F: [['frog','青蛙'], ['fish','鱼'], ['flower','花','🌷'], ['foot','脚','🦶']],
-  G: [['giraffe','长颈鹿'], ['goose','鹅'], ['goat','山羊'], ['grapes','葡萄','🍇']],
+  G: [['giraffe','长颈鹿'], ['goose','鹅'], ['goat','山羊'], ['grape','葡萄','🍇']],
   H: [['hen','母鸡'], ['horse','马'], ['hat','帽子','🎩'], ['hand','手','✋']],
   I: [['insect','昆虫'], ['Indian','印度的','🇮🇳'], ['igloo','冰屋'], ['ice cream','冰淇淋','🍦']],
   J: [['jellyfish','水母'], ['juice','果汁'], ['jam','果酱'], ['jacket','夹克','🧥']],
