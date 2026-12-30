@@ -9,6 +9,7 @@
   - `index.html`、`src/site/`、`styles/site.css`：全站首页、栏目目录与共享导航。
   - `math.html`、`styles/main.css`、`src/main.js`：数学游园会、集章护照与弹窗路由。
   - `english.html`、`styles/english.css`、`src/english.js`：英语嘉年华抽卡与口头认读挑战。
+  - `chinese.html`、`src/chinese.js`、`src/logic/larkLessons.js`：课文小百灵书架、口头背诵与本地示范朗读。
   - `src/core/`：通用模块（`dom.js`、`sound.js`、`storage.js`、`confetti.js`）。
   - `src/logic/*.js`：**纯游戏逻辑引擎（无 DOM 依赖）**，修改规则优先改这里并补充单测。
   - `src/games/*.js`：各游戏交互 UI 与动画渲染，挂载函数必须返回 `destroy()` 清理所有定时器/事件监听。

@@ -1,5 +1,5 @@
 import { h } from '../core/dom.js';
-import { subjects } from './subjects.js?v=2.0.0';
+import { subjects } from './subjects.js?v=2.3.0';
 
 const header = document.querySelector('.world-header');
 const current = header.dataset.page;

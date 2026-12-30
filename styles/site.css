@@ -68,3 +68,6 @@
 #transfer-controls input {display:block;max-width:100%;margin-top:6px}
 #transfer-status {font-size:15px}
 #transfer-controls button:disabled {color:#4b5f52;background:#e8ede4;cursor:default}
+.subject-card[data-theme=plum] {--card:#f6e8dc;--accent:#90442f;--border:#d9c1aa}
+.subject-card[data-theme=plum] .subject-picture {background-image:url('../src/assets/lark/lark-garden.jpg');background-size:cover;border-radius:48% 45% 40% 47%}
+@media(min-width:960px){.subject-list{grid-template-columns:repeat(3,minmax(0,1fr))}.subject-card{padding:17px;gap:8px}}

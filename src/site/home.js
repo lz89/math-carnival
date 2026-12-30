@@ -1,11 +1,19 @@
 import { h } from '../core/dom.js';
-import { subjects } from './subjects.js?v=2.1.0';
+import { subjects } from './subjects.js?v=2.3.0';
 import { GAMES } from '../games/registry.js?v=1.12.0';
 import { readStoredProgress } from '../core/storage.js?v=2.1.0';
 import { readSeen } from '../core/englishCollection.js?v=2.2.0';
 import { totalCards } from '../logic/englishCards.js?v=2.2.0';
 
+import { lessons } from '../logic/larkLessons.js?v=2.3.0';
+import { readPractice } from '../logic/larkPractice.js?v=2.3.0';
+
 const summaries = {
+  chinese: () => {
+    let practiced = 0;
+    try { practiced = Object.keys(readPractice(localStorage)).length; } catch { /* The shelf also works without storage. */ }
+    return practiced ? `已练 ${practiced} / ${lessons.length} 篇` : '课文小百灵 · 22 张背诵卡';
+  },
   math: () => {
     const { stamps } = readStoredProgress();
     const collected = GAMES.filter(game => Object.hasOwn(stamps, game.id)).length;

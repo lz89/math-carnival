@@ -1,0 +1,124 @@
+.lark-page {--ink:#333f39;--muted:#626b60;--rust:#99422f;--line:#d7cdb8;--sheet:#fffdf6;background:#f7f3e8;color:var(--ink)}
+.lark-main {max-width:1060px;margin:0 auto;padding:26px clamp(16px,4vw,40px) 4px}
+.lark-main h1,.lark-main h2,.tile-copy strong,.recite-line {font-family:"Songti SC","STSong","Noto Serif CJK SC",serif}
+.lark-main h1,.lark-main h2,.lark-main p {margin:0}
+.lark-main a {text-decoration:none;color:inherit}
+.lark-main button,.lark-main select {font-family:inherit;font-size:inherit;color:inherit}
+.lark-main button {cursor:pointer}
+.lark-main :is(a,button,summary,select):focus-visible {outline:3px solid #136e78;outline-offset:3px}
+.lark-main :disabled {cursor:default}
+.lark-cover {min-height:310px;overflow:hidden;position:relative;display:flex;align-items:center;border:1px solid #cfb68d;border-radius:6px 25px 6px 25px;background:#f7e4c4 url('../src/assets/lark/lark-garden.jpg') right 51%/auto 145% no-repeat;box-shadow:0 5px 0 #e7dbc6}
+.cover-panel {width:56%;align-self:stretch;padding:clamp(24px,4vw,48px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,#fae9cc 65%,#fae9ccdb 81%,transparent)}
+.lark-kicker {font-size:14px;font-weight:750;color:var(--rust);letter-spacing:.12em}
+.cover-panel h1 {font-size:clamp(36px,5.1vw,62px);margin:7px 0 10px;letter-spacing:.035em;color:#304b40;line-height:1.22}
+.cover-panel>p:not(.lark-kicker) {font-size:clamp(15px,1.6vw,18px);line-height:1.65;max-width:20em}
+.cover-panel .lark-primary {margin:20px 0 7px}
+.cover-panel small,.practice-heading small {color:#575b50}
+.lark-main :is(.lark-primary,.lark-light,.lark-listen,.shelf-tab,.stage-tab,.scene-link) {border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:.35em;border-radius:12px;padding:9px 18px;min-height:44px;font-weight:700;line-height:1.4;text-align:center}
+.lark-main .lark-primary {background:var(--rust);color:#fffaf0;border-color:#8b382a;box-shadow:0 2px 0 #753527}
+.lark-primary:hover {filter:brightness(1.08)}
+.lark-light,.lark-listen {background:#fffaf0;border-color:var(--line)!important}
+.lark-light:disabled {opacity:.45}
+.library-heading,.scene-legend,.turn-actions,.switch-role {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lark-library {margin:32px 0 22px}
+.library-heading h2 {font-size:clamp(23px,3vw,32px)}
+.shelf-tabs {display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.shelf-tab {background:#eee7d7;color:#50594e}
+.shelf-tab[aria-pressed=true] {background:#355747;color:white}
+.lesson-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lesson-tile {min-height:94px;display:flex;align-items:center;gap:12px;overflow:hidden;padding:6px 12px 6px 6px;border:1px solid var(--line);background:var(--sheet);border-radius:6px 15px 6px 15px;box-shadow:0 2px 0 #e9e0cc}
+.lesson-tile:hover {border-color:var(--rust)}
+.tile-art {width:76px;height:78px;flex:none;display:grid;place-items:center;object-fit:cover;background:#f0e9d5;border-radius:3px 11px 3px 11px;font-size:35px}
+.tile-copy {flex:1;min-width:0;display:grid;gap:5px}
+.tile-copy strong {font-size:19px;line-height:1.35}
+.tile-copy small,.shelf-note {font-size:13px;color:var(--muted)}
+.shelf-note {margin-bottom:12px!important}
+.tile-arrow {color:#9e8770;font-size:22px}
+.lark-journal,.whole-text,.hint-box {border-top:1px solid var(--line);padding-top:8px}
+.lark-journal summary,.whole-text summary,.hint-box summary {cursor:pointer;padding:10px 1px;font-weight:700;color:#435d49}
+.lark-journal ul {list-style:none;padding:0}
+.lark-journal li {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:9px 0;border-bottom:1px dotted var(--line)}
+.lark-journal li span {color:var(--muted);font-size:14px}
+.journal-link {text-decoration:underline!important}
+.practice-heading {max-width:770px;margin:0 auto 20px;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.shelf-back {display:inline-flex;align-items:center;min-height:44px;color:#4d6151!important}
+.practice-heading h1 {font-size:clamp(31px,4.8vw,48px);margin:5px 0 3px}
+.stage-tabs {display:flex;max-width:770px;padding:4px;gap:4px;border-radius:14px;background:#eae4d5;margin:0 auto 14px}
+.stage-tab {flex:1;background:transparent;font-size:15px!important}
+.stage-tab[aria-current=step] {background:#fffaf0;color:var(--rust);box-shadow:0 1px 4px #54432c26}
+.practice-sheet,.lark-play {max-width:770px;margin:auto;padding:clamp(18px,3.4vw,38px);border:1px solid var(--line);border-radius:6px 20px 6px 20px;background:var(--sheet);box-shadow:0 4px 0 #e8dfcc}
+.practice-sheet,.lark-play {text-align:center}
+.scene-legend {color:var(--muted);font-size:14px;line-height:1.5;text-align:left}
+.line-progress {display:flex;gap:5px;margin:10px 0 16px}
+.line-progress i {flex:1;height:4px;border-radius:4px;background:#e9e4d6}
+.line-progress .filled {background:#b66343}
+.clue-window {max-width:440px;height:clamp(116px,15vw,165px);margin:auto;position:relative;display:grid;place-items:center;border-radius:12px;background:#eee8d5;overflow:hidden}
+.clue-window img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 46%}
+.clue-window .clue-icon {position:absolute;bottom:8px;right:10px;background:#fff9e9f5;border-radius:50%;font-size:31px;width:55px;height:55px;display:grid;place-items:center;box-shadow:0 2px 8px #44382433}
+.clue-icon,.closed-book {display:inline-block;font-size:58px;line-height:1.3}
+.recite-line,.clue-question,.practice-sheet h2,.lark-play h2 {font-size:clamp(23px,3.3vw,34px);line-height:1.65;margin:18px auto 12px;max-width:21em;overflow-wrap:anywhere}
+.revealed-line {color:#704327}
+.voice-control {display:block;margin:12px auto}
+.lark-listen {color:#355e50!important;background:#eff4e8}
+.voice-status:not(:empty) {display:block;margin-top:7px;color:var(--rust)}
+.turn-actions {margin:20px 0 4px}
+.scene-link {color:var(--rust)!important;background:transparent;text-decoration:underline;text-underline-offset:4px}
+.whole-text,.hint-box {margin:14px auto 0;text-align:left}
+.whole-text>div {padding:4px 0 10px;font-size:19px;font-family:"Songti SC",serif;line-height:1.8}
+.solo-sheet,.paper-card,.result-sheet {padding-block:clamp(32px,7vw,66px)}
+.solo-sheet>p,.judge-sheet>p,.result-sheet>p,.paper-card>p,.lark-play>p {line-height:1.65;color:var(--muted);margin:8px auto 18px;max-width:34em}
+.solo-sheet>small {display:block;margin-top:18px;color:var(--muted)}
+.closed-book {font-size:54px}
+.hint-box {max-width:400px;margin-top:28px}
+.hint-controls {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hint-controls select {min-height:44px;padding:6px;border:1px solid var(--line);background:white;border-radius:8px}
+.hint-line {color:var(--rust);font-size:23px;margin:8px 0!important}
+.judge-options {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:15px 0}
+.judge-options strong {color:var(--rust);margin-right:5px}
+.result-sheet .lark-light {margin:6px}
+.scene-legend+div {margin-top:18px}
+.snow-field,.lotus-pond,.tail-stage {height:190px;position:relative;overflow:hidden;border-radius:14px;display:grid;place-items:center}
+.snow-field {background:radial-gradient(circle,#fff 2px,transparent 3px) 0 0/27px 31px,linear-gradient(155deg,#c4e2e6,#eef5f1 65%,#c9e0e3)}
+.snow-trail {width:84%;display:flex;align-items:center;justify-content:space-around;transform:rotate(-12deg)}
+.print {display:block;position:relative;width:42px;height:42px;transform:rotate(17deg)}
+.print:nth-child(even) {translate:0 15px;rotate:-22deg}
+.print.chick {background:#567f8b;clip-path:polygon(46% 75%,9% 29%,16% 22%,46% 49%,47% 4%,54% 1%,58% 51%,86% 14%,94% 20%,58% 76%,56% 94%,42% 99%)}
+.print.duck {background:#648b94;clip-path:polygon(47% 89%,0% 30%,22% 42%,34% 40%,43% 2%,55% 38%,68% 40%,95% 13%,79% 64%,62% 86%)}
+.print.pony {border:8px solid #5e8190;border-top-color:transparent;border-radius:48% 48% 54% 54%}
+.print.pup>* {position:absolute;background:#597c85;border-radius:50%}
+.print.pup i {inset:44% 18% 1%}
+.print.pup b {inset:24% 75% 47% 6%}.print.pup em {inset:4% 53% 62% 24%}
+.print.pup s {inset:3% 26% 62% 52%}.print.pup u {inset:22% 4% 47% 75%}
+.snow-visitor {position:absolute;right:8%;bottom:8px;font-size:65px;animation:lark-arrive .65s ease-out both}
+@keyframes lark-arrive {from{transform:translateX(65px) rotate(-6deg);opacity:.2}to{transform:translateX(0);opacity:1}}
+.lotus-pond {height:220px;background:repeating-radial-gradient(ellipse at center,transparent 0 29px,#ffffff52 30px 32px,transparent 34px 49px),#b7dacf}
+.pond-leaf {font-size:58px}
+.pond-fish,.compass {position:absolute}
+.pond-fish {font-size:33px;transform:translate(-50%,-50%);animation:lark-swim .5s ease-out}
+@keyframes lark-swim {from{left:42%;top:55%}}
+.pond-fish.center {left:42%;top:62%}.pond-fish.east {left:68%;top:48%}.pond-fish.west {left:32%;top:48%}
+.pond-fish.north {left:50%;top:30%}.pond-fish.south {left:50%;top:70%}
+.compass {min-width:49px;min-height:42px;border:1px solid #91b6a6;border-radius:18px;background:#fffbee;color:#284d3a;font-weight:750}
+.compass.north {top:6px}.compass.south {bottom:6px}.compass.east {right:9px}.compass.west {left:9px}
+.tail-stage {background:radial-gradient(ellipse at bottom,#d1dfb8,transparent 68%),#f8e7cf}
+.tail-stage span {font-size:83px;animation:lark-arrive .4s ease-out}
+.switch-role {margin-top:12px}
+.lark-play .scene-answer {color:#794629;font-size:22px}
+@media(max-width:780px){.lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lark-cover{min-height:265px;background-size:auto 125%}}
+@media(max-width:560px){
+ .lark-main{padding:14px 12px 0}.lark-cover{min-height:237px;background-size:auto 104%;background-position:calc(100% + 61px) center}
+ .cover-panel{width:63%;padding:22px 0 20px 16px;background:linear-gradient(90deg,#fae9cc 64%,#fae9ccdf 80%,transparent)}
+ .cover-panel>p:not(.lark-kicker){max-width:11em}.cover-panel h1{font-size:34px}.cover-panel small{font-size:11px}
+ .cover-panel .lark-primary{margin-top:12px}.lark-library{margin-top:22px}
+ .shelf-tabs{gap:5px}.shelf-tab,.stage-tab{padding:7px 9px!important;font-size:14px}
+ .lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .lesson-tile{display:grid;grid-template-columns:1fr;align-content:start;padding:5px;gap:6px}
+ .tile-art{width:100%;height:86px;object-position:center 44%}.tile-copy{padding:1px 6px 6px}.tile-copy strong{font-size:17px}.tile-arrow{display:none}
+ .judge-options{grid-template-columns:1fr}.practice-heading{gap:4px;margin-bottom:12px}
+ .stage-tabs{gap:1px}.result-sheet .lark-primary,.result-sheet .lark-light{margin:6px}
+}
+@media(prefers-reduced-motion:reduce){.snow-visitor,.pond-fish,.tail-stage span{animation:none}}
+.burrow-field {position:relative;overflow:hidden;display:grid;place-items:end center;height:190px;border-radius:14px;background:linear-gradient(165deg,transparent 52%,#b1c5be 53% 58%,#e4e7d2 59% 100%),linear-gradient(#c8e1e2,#f7f8ef)}
+.burrow-door {display:grid;place-items:end center;width:110px;height:76px;border:9px solid #797660;border-bottom:0;border-radius:74% 80% 0 0;background:#494a3a;font-size:44px;line-height:1.4}
+.lark-play .frog-question {margin:15px auto 0;color:var(--ink);font-size:20px}
+.lark-play .frog-question+h2 {margin-top:4px}
