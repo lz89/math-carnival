@@ -7,8 +7,9 @@
 .lark-main button {cursor:pointer}
 .lark-main :is(a,button,summary,select):focus-visible {outline:3px solid #136e78;outline-offset:3px}
 .lark-main :disabled {cursor:default}
-.lark-cover {min-height:310px;overflow:hidden;position:relative;display:flex;align-items:center;border:1px solid #cfb68d;border-radius:6px 25px 6px 25px;background:#f7e4c4 url('../src/assets/lark/lark-garden.jpg') right 51%/auto 145% no-repeat;box-shadow:0 5px 0 #e7dbc6}
-.cover-panel {width:56%;align-self:stretch;padding:clamp(24px,4vw,48px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,#fae9cc 65%,#fae9ccdb 81%,transparent)}
+.lark-cover {display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;overflow:hidden;border:1px solid #cfb68d;border-radius:6px 25px 6px 25px;background:#fae9cc;box-shadow:0 5px 0 #e7dbc6}
+.cover-panel {padding:clamp(24px,4vw,48px);display:flex;flex-direction:column;align-items:flex-start}
+.library-cover-art {display:block;width:100%;height:auto}
 .lark-kicker {font-size:14px;font-weight:750;color:var(--rust);letter-spacing:.12em}
 .cover-panel h1 {font-size:clamp(36px,5.1vw,62px);margin:7px 0 10px;letter-spacing:.035em;color:#304b40;line-height:1.22}
 .cover-panel>p:not(.lark-kicker) {font-size:clamp(15px,1.6vw,18px);line-height:1.65;max-width:20em}
@@ -28,7 +29,7 @@
 .lesson-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .lesson-tile {min-height:94px;display:flex;align-items:center;gap:12px;overflow:hidden;padding:6px 12px 6px 6px;border:1px solid var(--line);background:var(--sheet);border-radius:6px 15px 6px 15px;box-shadow:0 2px 0 #e9e0cc}
 .lesson-tile:hover {border-color:var(--rust)}
-.tile-art {width:76px;height:78px;flex:none;display:grid;place-items:center;object-fit:cover;background:#f0e9d5;border-radius:3px 11px 3px 11px;font-size:35px}
+.tile-art {width:76px;height:76px;flex:none;display:grid;place-items:center;object-fit:contain;background:#f4eedf;border-radius:3px;font-size:35px}
 .tile-copy {flex:1;min-width:0;display:grid;gap:5px}
 .tile-copy strong {font-size:19px;line-height:1.35}
 .tile-copy small,.shelf-note {font-size:13px;color:var(--muted)}
@@ -52,19 +53,21 @@
 .line-progress {display:flex;gap:5px;margin:10px 0 16px}
 .line-progress i {flex:1;height:4px;border-radius:4px;background:#e9e4d6}
 .line-progress .filled {background:#b66343}
-.clue-window {max-width:440px;height:clamp(116px,15vw,165px);margin:auto;position:relative;display:grid;place-items:center;border-radius:12px;background:#eee8d5;overflow:hidden}
-.clue-window img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 46%}
-.clue-window .clue-icon {position:absolute;bottom:8px;right:10px;background:#fff9e9f5;border-radius:50%;font-size:31px;width:55px;height:55px;display:grid;place-items:center;box-shadow:0 2px 8px #44382433}
+.clue-window {width:min(100%,clamp(172px,34vw,245px));margin:auto}
+.clue-window img,.reading-art {display:block;width:100%;height:auto;object-fit:contain;border-radius:4px;box-shadow:0 0 0 1px #dacfb8,0 3px 8px #614a2b18}
+.clue-caption {display:flex;align-items:center;justify-content:center;gap:10px;margin:16px auto 10px}
+.clue-caption .clue-question {margin:0;text-align:left}
+.clue-symbol {flex:none;font-size:30px}
 .clue-icon,.closed-book {display:inline-block;font-size:58px;line-height:1.3}
 .recite-line,.clue-question,.practice-sheet h2,.lark-play h2 {font-size:clamp(23px,3.3vw,34px);line-height:1.65;margin:18px auto 12px;max-width:21em;overflow-wrap:anywhere}
 .revealed-line {color:#704327}
 .voice-control {display:block;margin:12px auto}
 .lark-listen {color:#355e50!important;background:#eff4e8}
 .voice-status:not(:empty) {display:block;margin-top:7px;color:var(--rust)}
-.reading-sheet {display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,29%);grid-template-areas:"voice art" "text art" "actions actions";gap:18px 24px;text-align:left}
+.reading-sheet {display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,33%);grid-template-areas:"voice art" "text art" "actions actions";gap:18px 24px;text-align:left}
 .reading-sheet .voice-control {grid-area:voice;margin:0}
 .reading-sheet .lark-listen {background:#355747;color:white!important;border-color:#355747!important}
-.reading-art {grid-area:art;width:100%;aspect-ratio:4/5;align-self:start;object-fit:cover;border-radius:4px 16px 4px 16px}
+.reading-art {grid-area:art;align-self:start}
 .passage-text {white-space:pre-line;overflow-wrap:anywhere}
 .reading-sheet .passage-text {grid-area:text;font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:clamp(21px,2.3vw,26px);line-height:1.85}
 .passage-text p+p {margin-top:.75em}
@@ -112,18 +115,19 @@
 .tail-stage span {font-size:83px;animation:lark-arrive .4s ease-out}
 .switch-role {margin-top:12px}
 .lark-play .scene-answer {color:#794629;font-size:22px}
-@media(max-width:780px){.lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lark-cover{min-height:265px;background-size:auto 125%}}
+@media(max-width:780px){.lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){
- .reading-sheet {grid-template-columns:minmax(0,1fr) 80px;grid-template-areas:"voice art" "text text" "actions actions";align-items:center;gap:15px 10px}
- .reading-art {aspect-ratio:4/3}
- .lark-main{padding:14px 12px 0}.lark-cover{min-height:237px;background-size:auto 104%;background-position:calc(100% + 61px) center}
- .cover-panel{width:63%;padding:22px 0 20px 16px;background:linear-gradient(90deg,#fae9cc 64%,#fae9ccdf 80%,transparent)}
- .cover-panel>p:not(.lark-kicker){max-width:11em}.cover-panel h1{font-size:34px}.cover-panel small{font-size:11px}
+ .reading-sheet {grid-template-columns:minmax(0,1fr) clamp(98px,32vw,150px);grid-template-areas:"voice art" "text text" "actions actions";align-items:center;gap:15px 10px}
+ .lark-main{padding:14px 12px 0}.lark-cover{grid-template-columns:minmax(0,1fr);position:relative}
+ .cover-panel{grid-area:1/1;z-index:1;align-self:stretch;justify-content:center;width:53%;padding:14px 0 14px 14px;background:linear-gradient(90deg,#fae9ccf5 72%,#fae9ccce 87%,transparent)}
+ .library-cover-art{grid-area:1/1;align-self:center}
+
+ .cover-panel>p:not(.lark-kicker){max-width:11em}.cover-panel h1{font-size:clamp(26px,7.7vw,34px)}.cover-panel small{font-size:11px}
  .cover-panel .lark-primary{margin-top:12px}.lark-library{margin-top:22px}
  .shelf-tabs{gap:5px}.shelf-tab,.stage-tab{padding:7px 9px!important;font-size:14px}
  .lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .lesson-tile{display:grid;grid-template-columns:1fr;align-content:start;padding:5px;gap:6px}
- .tile-art{width:100%;height:86px;object-position:center 44%}.tile-copy{padding:1px 6px 6px}.tile-copy strong{font-size:17px}.tile-arrow{display:none}
+ .tile-art{width:100%;height:auto;aspect-ratio:1}.tile-art:not(img){align-self:start}.tile-copy{padding:1px 6px 6px}.tile-copy strong{font-size:17px}.tile-arrow{display:none}
  .judge-options{grid-template-columns:1fr}.practice-heading{gap:4px;margin-bottom:12px}
  .stage-tabs{gap:1px}.result-sheet .lark-primary,.result-sheet .lark-light{margin:6px}
 }

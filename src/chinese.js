@@ -14,7 +14,7 @@ const action = (text, click, kind = 'lark-light', attrs = {}) =>
   h('button', { type: 'button', className: kind, onClick: click, ...attrs }, text);
 const art = (icon, css = '') => h('span', { className: css, 'aria-hidden': 'true' }, icon);
 const illustration = (card, className = '') => h('img', {
-  src: './src/assets/lark/' + card.id + '.jpg', alt: '', className, loading: 'lazy',
+  src: './src/assets/lark/' + card.id + '.jpg?v=2.4.1', alt: '', className, loading: 'lazy',
 });
 const lessonLink = (item, label, css) => h('a', { className: css, href: '#' + item.id }, label);
 const levelName = id => levels.find(level => level.id === id)?.label ?? '练过一遍';
@@ -104,9 +104,10 @@ function mount(root) {
     const today = dailyLesson();
     const deck = shelves[shelf];
     return [h('section', { className: 'lark-cover' },
-      h('div', { className: 'cover-panel' }, h('p', { className: 'lark-kicker' }, '语文游园会'),
+      h('div', { className: 'cover-panel' }, h('p', { className: 'lark-kicker' }, '百灵故事林'),
         h('h1', {}, '课文小百灵'), h('p', {}, '听一篇，读一遍，再背给家人听。'),
-        lessonLink(today, '练今日一篇 →', 'lark-primary'), h('small', {}, '今日篇目 · ' + today.title))),
+        lessonLink(today, '练今日一篇 →', 'lark-primary'), h('small', {}, '今日篇目 · ' + today.title)),
+      h('img', { className: 'library-cover-art', src: './src/assets/lark/lark-garden.jpg', alt: '' })),
       h('section', { className: 'lark-library' }, h('div', { className: 'library-heading' }, h('h2', {}, '我的背诵书架'),
         action('抽一篇 ↻', () => { const card = drawLesson(deck, previousDraw); previousDraw = card.id; location.hash = card.id; })),
       h('div', { className: 'shelf-tabs', 'aria-label': '选择书架' }, shelves.map((cards, i) =>
@@ -153,8 +154,9 @@ function mount(root) {
     const clue = item.lines[index], last = index === item.lines.length - 1;
     return h('section', { className: 'practice-sheet' },
       h('div', { className: 'scene-legend' }, h('strong', {}, '看线索，说下一句'), h('span', {}, (index + 1) + ' / ' + item.lines.length)),
-      progressStrip(), h('div', { className: 'clue-window' }, illustration(item), art(clue.picture, 'clue-icon')),
-      h('h2', { className: 'clue-question', 'aria-live': 'polite' }, clue.cue),
+      progressStrip(), h('div', { className: 'clue-window' }, illustration(item)),
+      h('div', { className: 'clue-caption' }, art(clue.picture, 'clue-symbol'),
+        h('h2', { className: 'clue-question', 'aria-live': 'polite' }, clue.cue)),
       shown ? h('p', { className: 'recite-line revealed-line' }, clue.text) : action('说好了，翻开对一对', () => { shown = true; render(); }),
       h('div', { className: 'turn-actions' }, action('上一句', () => switchLine(index - 1), 'lark-light', { disabled: index === 0 }),
         action(last ? '合上图，整篇背' : '下一句 →', () => last ? enter('solo') : switchLine(index + 1), 'lark-primary')),

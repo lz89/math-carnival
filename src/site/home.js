@@ -1,5 +1,5 @@
 import { h } from '../core/dom.js';
-import { subjects } from './subjects.js?v=2.3.0';
+import { subjects } from './subjects.js?v=2.4.1';
 import { GAMES } from '../games/registry.js?v=1.12.0';
 import { readStoredProgress } from '../core/storage.js?v=2.1.0';
 import { readSeen } from '../core/englishCollection.js?v=2.2.0';

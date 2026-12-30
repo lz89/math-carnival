@@ -19,10 +19,9 @@
 .world-home,.world-home *,.world-header * {box-sizing:border-box}
 .world-home {margin:0;color:var(--world-ink);background:#faf8ef}
 .world-main {max-width:1160px;margin:auto;padding:clamp(16px,3vw,32px) clamp(16px,4vw,44px) 0}
-.world-cover {position:relative;display:flex;align-items:center;width:100%;aspect-ratio:3/1;min-height:250px;
-  background:#f7e9c9 url('../src/assets/home/book-village.jpg') center/cover no-repeat;
-  border-radius:22px;overflow:hidden;border:1px solid #d6cdac}
-.cover-copy {position:relative;padding:12px 0 24px clamp(24px,4vw,50px)}
+.world-cover {display:grid;align-items:center;width:100%;background:#f7e9c9;border-radius:22px;overflow:hidden;border:1px solid #d6cdac}
+.world-cover::before {content:"";grid-area:1/1;width:100%;aspect-ratio:1700/566;background:url('../src/assets/home/book-village.jpg') center/contain no-repeat}
+.cover-copy {position:relative;grid-area:1/1;padding:12px 0 24px clamp(24px,4vw,50px)}
 .cover-copy h1 {font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:clamp(36px,5vw,64px);
   letter-spacing:-.045em;line-height:1.07;margin:0;color:#254b39}
 .cover-copy p {margin:15px 0 0;line-height:1.55;color:#3c5040;font-size:clamp(14px,1.5vw,17px)}
@@ -42,8 +41,8 @@
 .world-home a:focus-visible,.world-header a:focus-visible {outline:3px solid #146e80;outline-offset:3px}
 .world-footer {padding:29px 10px 24px;text-align:center;font-size:12px;color:#627265}
 @media(max-width:700px) {
-  .world-cover {aspect-ratio:auto;min-height:230px;background-position:48% center}
-  .cover-copy {background:linear-gradient(90deg,#f7eacaee 77%,transparent);padding:18px 22px 18px 14px}
+  .cover-copy {grid-area:2/1;padding:15px 22px 18px}
+  .cover-copy br {display:none}
   .cover-copy h1 {font-size:clamp(33px,7vw,43px)}
   .subject-list {grid-template-columns:1fr;gap:12px}
   .subject-card {grid-template-columns:minmax(0,1fr) minmax(0,.62fr)}
@@ -52,11 +51,10 @@
   .world-header-inner {min-height:55px;gap:5px;padding:0 12px}
   .world-brand {gap:5px;font-size:15px}
   .world-header nav a {padding:4px 7px;font-size:14px}
-  .world-cover {min-height:195px;background-position:53% center}
   .world-main {padding:13px 12px 0}
   .cover-copy p {font-size:13px;margin-top:9px}
 }
-.move-link {color:inherit;text-underline-offset:3px}
+.move-link {color:inherit;text-underline-offset:3px;white-space:nowrap}
 .transfer-panel {max-width:35rem;margin:clamp(20px,7vw,80px) auto;padding:clamp(20px,5vw,36px);
   background:var(--world-cream);border:1px solid #d4dccb;border-radius:20px;line-height:1.65}
 .transfer-panel h1 {margin:0;font-size:clamp(24px,5vw,34px)}
@@ -69,5 +67,5 @@
 #transfer-status {font-size:15px}
 #transfer-controls button:disabled {color:#4b5f52;background:#e8ede4;cursor:default}
 .subject-card[data-theme=plum] {--card:#f6e8dc;--accent:#90442f;--border:#d9c1aa}
-.subject-card[data-theme=plum] .subject-picture {background-image:url('../src/assets/lark/lark-garden.jpg');background-size:cover;border-radius:48% 45% 40% 47%}
+.subject-card[data-theme=plum] .subject-picture {background-image:url('../src/assets/lark/lark-garden.jpg');aspect-ratio:3/2;background-size:contain;border-radius:3px}
 @media(min-width:960px){.subject-list{grid-template-columns:repeat(3,minmax(0,1fr))}.subject-card{padding:17px;gap:8px}}

@@ -1957,6 +1957,7 @@ body {
     padding: 10px 10px 28px;
   }
   .topbar {
+    flex-wrap: wrap;
     padding: 8px 10px;
     gap: 8px;
   }

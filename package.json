@@ -1,6 +1,6 @@
 {
   "name": "math-carnival",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "边玩边学小天地，包含数学互动游戏、英语字母单词卡与语文背诵。",
   "type": "module",
   "scripts": {
