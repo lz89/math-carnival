@@ -61,6 +61,14 @@
 .voice-control {display:block;margin:12px auto}
 .lark-listen {color:#355e50!important;background:#eff4e8}
 .voice-status:not(:empty) {display:block;margin-top:7px;color:var(--rust)}
+.reading-sheet {display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,29%);grid-template-areas:"voice art" "text art" "actions actions";gap:18px 24px;text-align:left}
+.reading-sheet .voice-control {grid-area:voice;margin:0}
+.reading-sheet .lark-listen {background:#355747;color:white!important;border-color:#355747!important}
+.reading-art {grid-area:art;width:100%;aspect-ratio:4/5;align-self:start;object-fit:cover;border-radius:4px 16px 4px 16px}
+.passage-text {white-space:pre-line;overflow-wrap:anywhere}
+.reading-sheet .passage-text {grid-area:text;font-family:"Songti SC","STSong","Noto Serif CJK SC",serif;font-size:clamp(21px,2.3vw,26px);line-height:1.85}
+.passage-text p+p {margin-top:.75em}
+.reading-actions {grid-area:actions;display:flex;align-items:center;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:15px}
 .turn-actions {margin:20px 0 4px}
 .scene-link {color:var(--rust)!important;background:transparent;text-decoration:underline;text-underline-offset:4px}
 .whole-text,.hint-box {margin:14px auto 0;text-align:left}
@@ -106,6 +114,8 @@
 .lark-play .scene-answer {color:#794629;font-size:22px}
 @media(max-width:780px){.lesson-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lark-cover{min-height:265px;background-size:auto 125%}}
 @media(max-width:560px){
+ .reading-sheet {grid-template-columns:minmax(0,1fr) 80px;grid-template-areas:"voice art" "text text" "actions actions";align-items:center;gap:15px 10px}
+ .reading-art {aspect-ratio:4/3}
  .lark-main{padding:14px 12px 0}.lark-cover{min-height:237px;background-size:auto 104%;background-position:calc(100% + 61px) center}
  .cover-panel{width:63%;padding:22px 0 20px 16px;background:linear-gradient(90deg,#fae9cc 64%,#fae9ccdf 80%,transparent)}
  .cover-panel>p:not(.lark-kicker){max-width:11em}.cover-panel h1{font-size:34px}.cover-panel small{font-size:11px}

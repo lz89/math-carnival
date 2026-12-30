@@ -2,8 +2,9 @@ import { h } from './core/dom.js';
 import { lessons, shelves, shelfNames } from './logic/larkLessons.js?v=2.3.0';
 import { levels, firstWords, availableLevels, dailyLesson, drawLesson, readPractice, recordPractice } from './logic/larkPractice.js?v=2.3.0';
 import { sceneNames, createLarkScene } from './games/larkScenes.js?v=2.3.0';
+import { passageParagraphs, passageRecording } from './logic/larkReading.js?v=2.4.0';
 
-const stageNames = { read: '读熟课文', cue: '看图接句', solo: '整篇独背' };
+const stageNames = { read: '整篇朗读', cue: '看图接句', solo: '整篇独背' };
 const childNotes = {
   solo: '这次你从头到尾自己背下来了！', pause: '想了一会儿，你自己接上了！',
   prompt: '借一点提示，你把课文接上了。', learning: '我们找到下次要练的地方啦。',
@@ -27,38 +28,40 @@ function mount(root) {
   }
   function stopAudio() {
     if (!audio) return;
-    const old = audio;
+    audio.onplay = audio.onpause = audio.onended = audio.onerror = null;
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
     audio = null;
-    old.player.onended = old.player.onerror = null;
-    old.player.pause();
-    old.button.textContent = old.label;
-    old.button.setAttribute('aria-pressed', 'false');
   }
-  function listen(label, indices) {
+  function narration() {
     const status = h('span', { className: 'voice-status', role: 'status' });
+    const player = h('audio', { preload: 'none', src: passageRecording(item) });
+    audio = player;
+    const label = '▶ 听整篇朗读';
+    let attempt = 0;
+    function failed() {
+      if (audio !== player) return;
+      button.textContent = label;
+      status.textContent = '录音暂时未能播放，点一下再试试。';
+    }
     const button = action(label, () => {
-      const wasPlaying = audio?.button === button;
-      stopAudio();
-      if (wasPlaying) return;
-      const player = new Audio();
-      audio = { player, button, label };
+      const currentAttempt = ++attempt;
+      if (!player.paused) { player.pause(); return; }
       status.textContent = '';
-      button.textContent = '■ 停止朗读';
-      button.setAttribute('aria-pressed', 'true');
-      let next = 0;
-      function failed() {
-        if (audio?.player !== player) return;
-        stopAudio(); status.textContent = '录音暂时未能播放，可以再试一次。';
-      }
-      function playNext() {
-        if (audio?.player !== player) return;
-        if (next === indices.length) { stopAudio(); return; }
-        player.src = './src/assets/lark/voice/' + item.id + '-' + (indices[next++] + 1) + '.mp3';
-        player.play().catch(failed);
-      }
-      player.onerror = failed; player.onended = playNext; playNext();
-    }, 'lark-listen', { 'aria-pressed': 'false' });
-    return h('span', { className: 'voice-control' }, button, status);
+      if (player.error) player.load();
+      player.play().catch(() => {
+        if (currentAttempt === attempt) failed();
+      });
+    }, 'lark-listen');
+    player.onplay = player.onpause = player.onended = () => {
+      if (player.error || status.textContent) button.textContent = label;
+      else if (player.ended) button.textContent = '↻ 再听一遍';
+      else if (!player.paused) button.textContent = 'Ⅱ 暂停朗读';
+      else button.textContent = player.currentTime > 0 ? '▶ 继续朗读' : label;
+    };
+    player.onerror = failed;
+    return h('div', { className: 'voice-control' }, player, button, status);
   }
   function navigate(event) {
     stopAudio(); refreshRecords();
@@ -72,6 +75,8 @@ function mount(root) {
     mode = next; index = 0; shown = false;
     if (next === 'solo') { hints = 0; selectedHint = 0; visibleHint = ''; }
     render();
+    root.focus({ preventScroll: true });
+    root.scrollIntoView({ block: 'start' });
   }
   function switchLine(n) { index = n; shown = false; render(); }
   function save(level) {
@@ -90,7 +95,7 @@ function mount(root) {
   }
   function tile(card) {
     const record = records[card.id];
-    let note = sceneNames[card.id] || card.credit || (card.lines.length + ' 段领读');
+    let note = sceneNames[card.id] || card.credit || '整篇朗读';
     if (record) note = record.independent ? '曾独立背出 ✓' : '已练习 · 再来一次';
     return h('a', { className: 'lesson-tile', href: '#' + card.id }, card.lines.length ? illustration(card, 'tile-art') : art(card.icon, 'tile-art'),
       h('span', { className: 'tile-copy' }, h('strong', {}, card.title), h('small', {}, note)), art('›', 'tile-arrow'));
@@ -100,7 +105,7 @@ function mount(root) {
     const deck = shelves[shelf];
     return [h('section', { className: 'lark-cover' },
       h('div', { className: 'cover-panel' }, h('p', { className: 'lark-kicker' }, '语文游园会'),
-        h('h1', {}, '课文小百灵'), h('p', {}, '看图读一读，合上书，背给家人听。'),
+        h('h1', {}, '课文小百灵'), h('p', {}, '听一篇，读一遍，再背给家人听。'),
         lessonLink(today, '练今日一篇 →', 'lark-primary'), h('small', {}, '今日篇目 · ' + today.title))),
       h('section', { className: 'lark-library' }, h('div', { className: 'library-heading' }, h('h2', {}, '我的背诵书架'),
         action('抽一篇 ↻', () => { const card = drawLesson(deck, previousDraw); previousDraw = card.id; location.hash = card.id; })),
@@ -132,25 +137,28 @@ function mount(root) {
     return h('div', { className: 'line-progress', 'aria-hidden': 'true' }, item.lines.map((_, i) =>
       h('i', { className: i <= index ? 'filled' : '' })));
   }
-  function reference(label, withSound) {
-    return h('details', { className: 'whole-text' }, h('summary', {}, label),
-      h('div', {}, item.lines.map(line => h('p', {}, line.text))),
-      withSound && listen('▷ 听整篇', item.lines.map((_, i) => i)));
+  function passage() {
+    return h('div', { className: 'passage-text' }, passageParagraphs(item).map(text => h('p', {}, text)));
+  }
+  function sceneLink() {
+    return sceneNames[item.id] && action('玩一玩 · ' + sceneNames[item.id], () => enter('scene'), 'scene-link');
   }
   function reading() {
-    const clue = item.lines[index], last = index === item.lines.length - 1, cue = mode === 'cue';
-    const title = cue ? clue.cue : clue.text;
+    return h('section', { className: 'practice-sheet reading-sheet', 'aria-label': '整篇朗读' },
+      narration(), illustration(item, 'reading-art'), passage(),
+      h('div', { className: 'reading-actions' },
+        action('合上书，试着背', () => enter('solo'), 'lark-primary'), sceneLink()));
+  }
+  function pictureClues() {
+    const clue = item.lines[index], last = index === item.lines.length - 1;
     return h('section', { className: 'practice-sheet' },
-      h('div', { className: 'scene-legend' }, h('strong', {}, cue ? '看线索，说下一句' : '看图，把这一句读出声'), h('span', {}, (index + 1) + ' / ' + item.lines.length)),
+      h('div', { className: 'scene-legend' }, h('strong', {}, '看线索，说下一句'), h('span', {}, (index + 1) + ' / ' + item.lines.length)),
       progressStrip(), h('div', { className: 'clue-window' }, illustration(item), art(clue.picture, 'clue-icon')),
-      h('h2', { className: cue ? 'clue-question' : 'recite-line', 'aria-live': 'polite' }, title),
-      cue && (shown ? h('p', { className: 'recite-line revealed-line' }, clue.text) : action('说好了，翻开对一对', () => { shown = true; render(); })),
-      (!cue || shown) && listen('▷ 听这一句', [index]),
+      h('h2', { className: 'clue-question', 'aria-live': 'polite' }, clue.cue),
+      shown ? h('p', { className: 'recite-line revealed-line' }, clue.text) : action('说好了，翻开对一对', () => { shown = true; render(); }),
       h('div', { className: 'turn-actions' }, action('上一句', () => switchLine(index - 1), 'lark-light', { disabled: index === 0 }),
-        action(last ? (cue ? '合上图，整篇背' : '去看图接句') : '下一句 →',
-          () => last ? enter(cue ? 'solo' : 'cue') : switchLine(index + 1), 'lark-primary')),
-      sceneNames[item.id] && action('玩一玩 · ' + sceneNames[item.id], () => enter('scene'), 'scene-link'),
-      !cue && reference('展开整篇课文', true));
+        action(last ? '合上图，整篇背' : '下一句 →', () => last ? enter('solo') : switchLine(index + 1), 'lark-primary')),
+      sceneLink());
   }
   function solo() {
     const cueSelect = h('select', { 'aria-label': '需要提示的句子', onChange: e => {
@@ -184,7 +192,7 @@ function mount(root) {
       h('div', { className: 'judge-options' }, choices.map(({ id, mark, label }) =>
         action([h('strong', {}, mark), ' ' + label], () => save(id)))),
       action('只记练习，下次再评', () => save('practice'), 'scene-link'),
-      item.lines.length > 0 && reference('家长核对原文', false));
+      item.lines.length > 0 && h('details', { className: 'whole-text' }, h('summary', {}, '家长核对原文'), passage()));
   }
   function finish() {
     return h('section', { className: 'practice-sheet result-sheet' }, art('🪶', 'clue-icon'),
@@ -199,6 +207,7 @@ function mount(root) {
       if (mode === 'solo') panel = solo();
       else if (mode === 'judge') panel = judge();
       else if (mode === 'result') panel = finish();
+      else if (mode === 'cue') panel = pictureClues();
       else if (mode === 'scene') panel = createLarkScene(item, () => enter('solo'));
       else panel = item.lines.length ? reading() : bookRead();
       root.replaceChildren(practiceHeader(), ...(mode === 'result' ? [] : [steps()]), panel);

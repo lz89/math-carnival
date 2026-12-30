@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { statSync } from 'node:fs';
 import { lessons, shelves } from '../src/logic/larkLessons.js';
+import { passageParagraphs, passageRecording } from '../src/logic/larkReading.js';
 import { availableLevels, dailyLesson, drawLesson, firstWords, practiceKey, recordPractice, readPractice } from '../src/logic/larkPractice.js';
 import { exportProgress, mergeProgress } from '../src/core/transfer.js';
 
@@ -10,22 +11,32 @@ function memory() {
   return { getItem: k => values.get(k) ?? null, setItem: (k, v) => values.set(k, v) };
 }
 
-test('Each source passage has ordered prompts, art and a local reading for every part', () => {
+test('Each source passage has its original text in order, picture clues and a whole recording', () => {
   assert.deepEqual(shelves.map(s => s.length), [9, 8, 5]);
   assert.equal(new Set(lessons.map(l => l.id)).size, 22);
   for (const lesson of lessons) {
-    if (shelves[2].includes(lesson)) { assert.equal(lesson.lines.length, 0); continue; }
+    const paragraphs = passageParagraphs(lesson);
+    const recording = passageRecording(lesson);
+    if (shelves[2].includes(lesson)) {
+      assert.deepEqual(paragraphs, []);
+      assert.equal(recording, null);
+      continue;
+    }
+    assert.ok(paragraphs.every(p => p.trim()));
+    assert.equal(paragraphs.join('').replaceAll('\n', ''), lesson.lines.map(line => line.text).join(''));
+    assert.ok(statSync(new URL('../' + recording, import.meta.url)).size > 10000);
     assert.ok(statSync(new URL('../src/assets/lark/' + lesson.id + '.jpg', import.meta.url)).size > 1000);
     assert.ok(lesson.lines.length >= 3);
-    for (const [i, { picture, cue, text }] of lesson.lines.entries()) {
+    for (const { picture, cue, text } of lesson.lines) {
       assert.ok(picture && cue && text);
-      assert.ok(statSync(new URL('../src/assets/lark/voice/' + lesson.id + '-' + (i + 1) + '.mp3', import.meta.url)).size > 1000);
       assert.ok(firstWords(text).replace(/……$/, '').length < text.length);
     }
   }
   const snow = lessons.find(l => l.id === 'snow');
   assert.equal(snow.lines.slice(2, 6).map(l => l.text).join(''), '小鸡画竹叶，小狗画梅花，小鸭画枫叶，小马画月牙。');
   assert.equal(lessons.find(l => l.id === 'tails').lines.length, 12);
+  assert.deepEqual(passageParagraphs(lessons.find(l => l.id === 'tails')).map(p => p.split('\n').length), [3,3,3,3]);
+  assert.equal(passageParagraphs(lessons.find(l => l.id === 'autumn')).length, 3);
 });
 
 test('A daily passage stays available at bedtime, and drawing avoids immediate repeats', () => {
