@@ -1,4 +1,4 @@
-import { lessons, texts, collections } from './larkLessons.js?v=2.3.0';
+import { lessons } from './larkLessons.js?v=2.6.0';
 
 export const levels = [
   { id: 'solo', mark: 'A+', label: '独立背诵' },
@@ -19,8 +19,7 @@ export function firstWords(text) {
 
 export function dailyLesson(date = new Date()) {
   const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
-  const deck = [...texts, ...collections];
-  return deck[day % deck.length];
+  return lessons[day % lessons.length];
 }
 
 export function drawLesson(deck, previous, random = Math.random) {

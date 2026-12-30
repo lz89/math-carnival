@@ -17,11 +17,6 @@ test('Each source passage has its original text in order, picture clues and a wh
   for (const lesson of lessons) {
     const paragraphs = passageParagraphs(lesson);
     const recording = passageRecording(lesson);
-    if (shelves[2].includes(lesson)) {
-      assert.deepEqual(paragraphs, []);
-      assert.equal(recording, null);
-      continue;
-    }
     assert.ok(paragraphs.every(p => p.trim()));
     assert.equal(paragraphs.join('').replaceAll('\n', ''), lesson.lines.map(line => line.text).join(''));
     assert.ok(statSync(new URL('../' + recording, import.meta.url)).size > 10000);
@@ -42,8 +37,8 @@ test('Each source passage has its original text in order, picture clues and a wh
 test('A daily passage stays available at bedtime, and drawing avoids immediate repeats', () => {
   const morning = new Date(2027, 0, 7, 8);
   assert.equal(dailyLesson(morning), dailyLesson(new Date(2027, 0, 7, 22)));
-  const cycle = Array.from({ length: 17 }, (_, i) => dailyLesson(new Date(2027, 0, 7 + i)).id);
-  assert.equal(new Set(cycle).size, 17);
+  const cycle = Array.from({ length: 22 }, (_, i) => dailyLesson(new Date(2027, 0, 7 + i)).id);
+  assert.equal(new Set(cycle).size, 22);
   for (const deck of shelves) for (const prev of deck) {
     assert.notEqual(drawLesson(deck, prev.id, () => 0), prev);
     assert.ok(deck.includes(drawLesson(deck, prev.id, () => .999)));

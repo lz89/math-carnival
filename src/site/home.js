@@ -5,15 +5,15 @@ import { readStoredProgress } from '../core/storage.js?v=2.1.0';
 import { readSeen } from '../core/englishCollection.js?v=2.2.0';
 import { totalCards } from '../logic/englishCards.js?v=2.2.0';
 
-import { readForest } from '../logic/forestProgress.js?v=2.5.0';
-import { readPractice } from '../logic/larkPractice.js?v=2.3.0';
+import { readForest } from '../logic/forestProgress.js?v=2.6.0';
+import { readPractice } from '../logic/larkPractice.js?v=2.6.0';
 
 const summaries = {
   chinese: () => {
     let practiced = 0, cards = 0;
     try { practiced = Object.keys(readPractice(localStorage)).length; } catch { /* Still show the games. */ }
     try { cards = readForest(localStorage).length; } catch { /* Still show the bookshelf. */ }
-    return practiced || cards ? `背诵 ${practiced} 篇 · 闯关 ${cards} 张` : '4 个小游戏 · 22 张背诵卡';
+    return practiced || cards ? `背诵 ${practiced} 篇 · 闯关 ${cards} 张` : '5 个小游戏 · 22 张背诵卡';
   },
   math: () => {
     const { stamps } = readStoredProgress();

@@ -1,10 +1,10 @@
-import { forestMenu, mountForestGame } from './games/forest.js?v=2.5.0';
-import { forestGames } from './logic/forestGames.js?v=2.5.0';
+import { forestMenu, mountForestGame } from './games/forest.js?v=2.6.0';
+import { forestGames } from './logic/forestGames.js?v=2.6.0';
 import { h } from './core/dom.js';
-import { lessons, shelves, shelfNames } from './logic/larkLessons.js?v=2.3.0';
-import { levels, firstWords, availableLevels, dailyLesson, drawLesson, readPractice, recordPractice } from './logic/larkPractice.js?v=2.3.0';
+import { lessons, shelves, shelfNames } from './logic/larkLessons.js?v=2.6.0';
+import { levels, firstWords, availableLevels, dailyLesson, drawLesson, readPractice, recordPractice } from './logic/larkPractice.js?v=2.6.0';
 import { sceneNames, createLarkScene } from './games/larkScenes.js?v=2.3.0';
-import { passageParagraphs, passageRecording } from './logic/larkReading.js?v=2.4.0';
+import { passageParagraphs, passageRecording } from './logic/larkReading.js?v=2.6.0';
 
 const stageNames = { read: '整篇朗读', cue: '看图接句', solo: '整篇独背' };
 const childNotes = {
@@ -70,11 +70,15 @@ function mount(root) {
     stopAudio(); refreshRecords();
     const game = forestGames.find(entry => location.hash === '#' + entry.id);
     item = lessons.find(card => '#' + card.id === location.hash);
+    if (location.hash === '#rhymeshelf') shelf = 2;
     if (item) shelf = shelves.findIndex(cards => cards.includes(item));
     mode = 'read'; index = 0; shown = false; hints = 0; result = null;
     if (game) forest = mountForestGame(root, game);
     else render();
-    if (event) { root.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+    if (location.hash === '#rhymeshelf') {
+      root.querySelector('.shelf-tab[aria-pressed=true]').focus({ preventScroll: true });
+      root.querySelector('.lark-library').scrollIntoView();
+    } else if (event) { root.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   }
   function enter(next) {
     mode = next; index = 0; shown = false;
@@ -102,7 +106,7 @@ function mount(root) {
     const record = records[card.id];
     let note = sceneNames[card.id] || card.credit || '整篇朗读';
     if (record) note = record.independent ? '曾独立背出 ✓' : '已练习 · 再来一次';
-    return h('a', { className: 'lesson-tile', href: '#' + card.id }, card.lines.length ? illustration(card, 'tile-art') : art(card.icon, 'tile-art'),
+    return h('a', { className: 'lesson-tile', href: '#' + card.id }, illustration(card, 'tile-art'),
       h('span', { className: 'tile-copy' }, h('strong', {}, card.title), h('small', {}, note)), art('›', 'tile-arrow'));
   }
   function library() {
@@ -116,8 +120,11 @@ function mount(root) {
       h('section', { className: 'lark-library' }, h('div', { className: 'library-heading' }, h('h2', {}, '课文小百灵 · 背诵书架'),
         action('抽一篇 ↻', () => { const card = drawLesson(deck, previousDraw); previousDraw = card.id; location.hash = card.id; })),
       h('div', { className: 'shelf-tabs', 'aria-label': '选择书架' }, shelves.map((cards, i) =>
-        action(shelfNames[i] + ' · ' + cards.length, () => { shelf = i; render(); }, 'shelf-tab', { 'aria-pressed': String(shelf === i) }))),
-      shelf === 2 && h('p', { className: 'shelf-note' }, '从《日有所诵》抽题。打开自己的书读熟，合上书再背。'),
+        action(shelfNames[i] + ' · ' + cards.length, () => {
+          shelf = i;
+          if (i !== 2 && location.hash === '#rhymeshelf') history.replaceState(null, '', '#library');
+          render();
+        }, 'shelf-tab', { 'aria-pressed': String(shelf === i) }))),
       h('div', { className: 'lesson-grid' }, deck.map(tile))),
       parentJournal()];
   }
@@ -127,17 +134,12 @@ function mount(root) {
         item.credit && h('small', {}, item.credit)));
   }
   function steps() {
-    const keys = item.lines.length ? ['read', 'cue', 'solo'] : ['read', 'solo'];
+    const keys = ['read', 'cue', 'solo'];
     return h('nav', { className: 'stage-tabs', 'aria-label': '练习方式' }, keys.map((key, i) => {
       const current = key === mode || (key === 'solo' && mode === 'judge') || (key === 'cue' && mode === 'scene');
-      return action((i + 1) + ' · ' + (!item.lines.length && key === 'read' ? '打开纸书' : stageNames[key]),
+      return action((i + 1) + ' · ' + stageNames[key],
         () => enter(key), 'stage-tab', { 'aria-current': current ? 'step' : null, disabled: key === mode });
     }));
-  }
-  function bookRead() {
-    return h('section', { className: 'practice-sheet paper-card' }, art(item.icon, 'clue-icon'),
-      h('h2', {}, '翻开《日有所诵》'), h('p', {}, '找到《' + item.title + '》，和家人一起读一遍。读熟后，把书合上。'),
-      action('合上书，开始背', () => enter('solo'), 'lark-primary'));
   }
   function progressStrip() {
     return h('div', { className: 'line-progress', 'aria-hidden': 'true' }, item.lines.map((_, i) =>
@@ -187,9 +189,8 @@ function mount(root) {
     return h('section', { className: 'practice-sheet solo-sheet' }, art('📕', 'closed-book'),
       h('h2', {}, '现在，整篇背给家人听'), h('p', {}, '从第一句开始。慢慢想，家人会等你。'),
       action('背好了，请家人听评', () => { mode = 'judge'; render(); }, 'lark-primary'),
-      item.lines.length > 0 && h('details', { className: 'hint-box' }, h('summary', {}, '我想看一点提示'),
-        h('div', { className: 'hint-controls' }, cueSelect, hintButton), hintLine, hintCount),
-      !item.lines.length && h('small', {}, '需要时，请家人从纸书里提示句首。'));
+      h('details', { className: 'hint-box' }, h('summary', {}, '我想看一点提示'),
+        h('div', { className: 'hint-controls' }, cueSelect, hintButton), hintLine, hintCount));
   }
   function judge() {
     const choices = availableLevels(hints);
@@ -199,7 +200,7 @@ function mount(root) {
       h('div', { className: 'judge-options' }, choices.map(({ id, mark, label }) =>
         action([h('strong', {}, mark), ' ' + label], () => save(id)))),
       action('只记练习，下次再评', () => save('practice'), 'scene-link'),
-      item.lines.length > 0 && h('details', { className: 'whole-text' }, h('summary', {}, '家长核对原文'), passage()));
+      h('details', { className: 'whole-text' }, h('summary', {}, '家长核对原文'), passage()));
   }
   function finish() {
     return h('section', { className: 'practice-sheet result-sheet' }, art('🪶', 'clue-icon'),
@@ -216,7 +217,7 @@ function mount(root) {
       else if (mode === 'result') panel = finish();
       else if (mode === 'cue') panel = pictureClues();
       else if (mode === 'scene') panel = createLarkScene(item, () => enter('solo'));
-      else panel = item.lines.length ? reading() : bookRead();
+      else panel = reading();
       root.replaceChildren(practiceHeader(), ...(mode === 'result' ? [] : [steps()]), panel);
     }
     if (storageMessage) root.append(h('p', { role: 'status' }, storageMessage));

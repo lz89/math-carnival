@@ -1,7 +1,7 @@
-import { forestGames, roundPool } from './forestGames.js?v=2.5.0';
+import { forestGames, roundPool } from './forestGames.js?v=2.6.0';
 
 export const forestKey = 'playlearn.forest.cards.v1';
-export const cardKey = (game, card) => game + '/' + (card.sign || card.word);
+export const cardKey = (game, card) => game + '/' + (card.sign || card.word || card.group + '/' + card.syllable);
 const known = new Set(forestGames.flatMap(({ id }) => roundPool(id).map(card => cardKey(id, card))));
 
 export function cleanForest(value) {

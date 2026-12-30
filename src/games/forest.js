@@ -1,8 +1,9 @@
+import { toneLabels } from '../logic/forestTones.js?v=2.6.0';
 import { h } from '../core/dom.js';
 import { shuffleArray } from '../logic/classifierLogic.js';
-import { forestGames, newRound, roundPool } from '../logic/forestGames.js?v=2.5.0';
-import { forestLessons, wordRecording } from '../logic/forestLessons.js?v=2.5.0';
-import { cardKey, readForest, saveForest } from '../logic/forestProgress.js?v=2.5.0';
+import { forestGames, newRound, roundPool } from '../logic/forestGames.js?v=2.6.0';
+import { forestLessons, wordRecording } from '../logic/forestLessons.js?v=2.6.0';
+import { cardKey, readForest, saveForest } from '../logic/forestProgress.js?v=2.6.0';
 
 const button = (text, onClick, className = 'lark-light', attrs = {}) =>
   h('button', { type: 'button', className, onClick, ...attrs }, text);
@@ -13,12 +14,14 @@ const back = () => h('a', { href: '#library', className: 'shelf-back' }, '← �
 export function forestMenu() {
   return h('section', { className: 'forest-menu', 'aria-label': '语文小游戏' },
     forestGames.map(game => h('a', { href: '#' + game.id, className: 'forest-link ' + game.color },
-      icon(game.symbol, 'forest-symbol'), h('div', {}, h('strong', {}, game.title), h('small', {}, game.intro)), icon('›'))));
+      icon(game.symbol, 'forest-symbol'), h('div', {}, h('strong', {}, game.title), h('small', {}, game.intro)), icon('›'))),
+    h('a', { href: '#rhymeshelf', className: 'forest-link fern' },
+      icon('📖', 'forest-symbol'), h('div', {}, h('strong', {}, '日有所诵'), h('small', {}, '听五首童谣，看图接句，合上书自己背。')), icon('›')));
 }
 
 export function mountForestGame(root, game) {
   const id = game.id;
-  let group = '', deck = [], index = 0, missed = [], phase = 'intro', player, voiceControl, live = true;
+  let group = id === 'radicals' ? '课本第 110 页' : '', deck = [], index = 0, missed = [], phase = 'intro', player, voiceControl, live = true;
   let choices, selected, revealed, done, helped, lastMiss, note, saved, storageNote = '';
   try { saved = new Set(readForest(localStorage)); } catch { saved = new Set(); }
   const current = () => deck[index];
@@ -59,7 +62,11 @@ export function mountForestGame(root, game) {
     note = ''; lastMiss = ''; revealed = false; done = false; helped = false; selected = [];
     if (id === 'sounds') choices = shuffleArray(card.options);
     if (id === 'bridge') choices = shuffleArray([...card.parts, ...card.extras]);
-    if (id === 'radicals') choices = shuffleArray([...shuffleArray(card.family).slice(0, 2), ...shuffleArray(card.others).slice(0, 2)]);
+    if (id === 'radicals') {
+      const examples = [...card.examples];
+      if (examples.length === 1) examples.push(shuffleArray(card.family.slice(1))[0]);
+      choices = shuffleArray([...examples, ...shuffleArray(card.others).slice(0, 2)]);
+    }
     render(true);
   }
   function advance() {
@@ -88,23 +95,35 @@ export function mountForestGame(root, game) {
         h('div', { className: 'forest-actions' }, primary('我自己读出来了', advance),
           button('还想再练', () => { helped = true; advance(); }))] : primary('读好了，翻卡', flip)];
   }
-  function answerSound(value) {
+  function chooseAnswer(value) {
     if (done || selected.includes(value)) return;
     selected.push(value);
     done = value === current().answer;
     lastMiss = done ? '' : value;
     if (!done) helped = true;
-    note = done ? '点亮啦！' + current().word + ' · ' + value : '再听一遍，留心' + current().group + '。';
+    if (id === 'tones') {
+      note = done ? current().syllable + ' · ' + value : '再看一眼头顶的调号，试着用手比一比。';
+    } else {
+      note = done ? '点亮啦！' + current().word + ' · ' + value : '再听一遍，留心' + current().group + '。';
+    }
     render();
+  }
+  function choiceButtons(options) {
+    return h('div', { className: 'forest-choices ' + (id === 'tones' ? 'tone-choices' : 'sound-choices') }, options.map(value =>
+      button(value, () => chooseAnswer(value), 'forest-choice', {
+        disabled: done || selected.includes(value), 'data-match': done && value === current().answer ? 'yes' : null,
+        'data-retry': selected.includes(value) && value !== current().answer ? 'yes' : null,
+      })));
+  }
+  function singTone() {
+    return [h('p', {}, '大声读一读，这是第几声？'),
+      h('div', { className: 'forest-flash' }, h('strong', { className: 'forest-spelling' }, current().syllable)),
+      choiceButtons(toneLabels), feedback(note, done), done && next()];
   }
   function listening() {
     return [h('p', {}, '听听小鸟说了什么，再点亮对应的拼音。'),
       h('div', { className: 'forest-night' + (done ? ' lit' : '') }, icon(done ? '✦　✦　✦' : '✧　✧　✧', 'fireflies'), listen(current().word)),
-      h('div', { className: 'forest-choices sound-choices' }, choices.map(value =>
-        button(value, () => answerSound(value), 'forest-choice', {
-          disabled: done || selected.includes(value), 'data-match': done && value === current().answer ? 'yes' : null,
-          'data-retry': selected.includes(value) && value !== current().answer ? 'yes' : null,
-        }))), feedback(note, done), done && h('p', { className: 'forest-tip' }, current().hint), done && next()];
+      choiceButtons(choices), feedback(note, done), done && h('p', { className: 'forest-tip' }, current().hint), done && next()];
   }
   function place(value) {
     if (done || selected.includes(value)) return;
@@ -152,8 +171,15 @@ export function mountForestGame(root, game) {
         primary('说好了，翻卡找伙伴', flip)];
   }
   function groups() {
-    if (id === 'pinyin') return forestLessons.map(row => [String(row.number), '第 ' + row.number + ' 课 · ' + row.sounds]);
+    if (id === 'radicals') return ['课本第 110 页', '左栏', '右栏', '拓展'].map(key => [key, key]);
+    if (id === 'pinyin' || id === 'tones') return forestLessons.map(row => [String(row.number), '第 ' + row.number + ' 课 · ' + row.sounds]);
     return [...new Set(roundPool(id).map(card => card.group).filter(Boolean))].map(key => [key, key]);
+  }
+  function radicalTable() {
+    const rows = roundPool('radicals', '课本第 110 页');
+    return h('details', { className: 'forest-table' }, h('summary', {}, '课本第 110 页 · 点一个偏旁单独练'),
+      h('div', {}, rows.map(card => button([h('strong', {}, card.sign), h('span', {}, card.name),
+        h('small', {}, card.examples)], () => begin([card]), 'lark-light'))));
   }
   function intro() {
     const options = groups();
@@ -163,23 +189,23 @@ export function mountForestGame(root, game) {
     return [h('div', { className: 'forest-start' },
       h('img', { src: './src/assets/lark/' + game.art + '.jpg', alt: '' }),
       h('div', {}, h('p', {}, game.intro), options.length > 0 && h('label', { className: 'forest-select' },
-        id === 'pinyin' ? '选一课' : '想练什么', h('select', { onChange: e => { group = e.target.value; render(); root.querySelector('select').focus(); } },
+        id === 'pinyin' || id === 'tones' ? '选一课' : '想练什么', h('select', { onChange: e => { group = e.target.value; render(); root.querySelector('select').focus(); } },
           [['', '混合练习'], ...options].map(([value, label]) => h('option', { value, selected: value === group }, label)))),
         primary('开始玩 · ' + count + ' 张', () => begin(newRound(id, group))),
-        h('small', {}, '这一组已练 ' + practiced + ' / ' + pool.length + ' 张')))];
+        h('small', {}, '这一组已练 ' + practiced + ' / ' + pool.length + ' 张'))), id === 'radicals' && radicalTable()];
   }
   function result() {
     const activity = id === 'pinyin' && forestLessons.find(row => String(row.number) === group)?.activity;
     return [icon('🪶', 'forest-finish-icon'), h('h2', {}, '收好这一轮的羽毛'),
       h('p', {}, '练完 ' + deck.length + ' 张' + (missed.length ? '，还有 ' + missed.length + ' 张值得再试试。' : '，每一张都顺利过关啦！')),
-      missed.length > 0 && h('p', { className: 'forest-review-words' }, missed.map(card => card.word || card.sign).join(' · ')),
+      missed.length > 0 && h('p', { className: 'forest-review-words' }, missed.map(card => card.word || card.sign || card.syllable).join(' · ')),
       h('div', { className: 'forest-actions' }, missed.length > 0 && primary('只练这几张', () => begin(shuffleArray(missed))),
         button('再抽一轮', () => begin(newRound(id, group))), button('重新选关', () => { phase = 'intro'; render(true); })),
       activity && h('p', { className: 'forest-life' }, '今天去找找　' + activity), storageNote && feedback(storageNote)];
   }
   function render(focus = false) {
     const previous = root.contains(document.activeElement) ? document.activeElement.textContent : '';
-    const screens = { pinyin: oral, sounds: listening, bridge: building, radicals: detective };
+    const screens = { pinyin: oral, tones: singTone, sounds: listening, bridge: building, radicals: detective };
     root.replaceChildren(h('div', { className: 'forest-page ' + game.color }, back(),
       h('header', { className: 'forest-heading' }, icon(game.symbol, 'forest-symbol'), h('h1', {}, game.title)),
       h('section', { className: 'forest-board', tabindex: '-1', 'aria-label': game.title },

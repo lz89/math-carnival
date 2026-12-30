@@ -1,6 +1,8 @@
 // Each inner array is a stanza or prose paragraph. Its numbers group the
 // original memory cues into printed lines, without duplicating the text.
 const layouts = {
+  sea: [[1, 1, 1, 1], [1, 1, 1, 1]],
+  dew: [[1, 1], [1, 1]],
   snow: [[1, 1], [2, 2], [1, 1], [1, 1]],
   autumn: [[1], [2], [1]],
   rhymes: [[2, 2, 1, 1]],

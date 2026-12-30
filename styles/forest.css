@@ -89,3 +89,11 @@
 
 .forest-spelling,.forest-choice,.plank {font-weight:500}
 .forest-page .forest-note,.forest-tip,.forest-select select {font-family:"Andika","PingFang SC",sans-serif}
+.forest-table {margin-top:24px;text-align:left;border-top:1px solid var(--line)}
+.forest-table summary {cursor:pointer;padding:15px 0;font-weight:700;color:var(--forest)}
+.forest-table>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr));gap:9px}
+.forest-table button.lark-light {justify-content:start;gap:5px;padding:8px 5px}
+.forest-table strong {font:27px/1.4 "Kaiti SC","Songti SC",serif;color:var(--forest)}
+.forest-table small {margin-left:auto;color:var(--muted);font-size:16px}
+.forest-board .tone-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:390px;margin-inline:auto}
+.forest-board .tone-choices button {padding-inline:5px;font-size:22px!important}

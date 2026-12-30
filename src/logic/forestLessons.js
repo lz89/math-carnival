@@ -7,6 +7,7 @@ function lesson(number, sounds, words, activity) {
 }
 
 export const forestLessons = [
+  lesson(1, 'a o e', '老师/lǎo shī|课堂/kè táng|我/wǒ|唱歌/chàng gē|阿姨/ā yí|阿妈/ā mā|鹅/é|饿了/è le', '上学或回家时，找找路牌上的拼音，读给家人听。'),
   lesson(2, 'i u ü', '衣服/yī fu|椅子/yǐ zi|数字/shù zì|兔子/tù zi|小鱼/xiǎo yú|雨衣/yǔ yī|玉米/yù mǐ|一起/yì qǐ', '看看食品包装，你能找到哪个拼音？'),
   lesson(3, 'b p m f', '爸爸/bà ba|妈妈/mā ma|大米/dà mǐ|大马/dà mǎ|跑步/pǎo bù|爬山/pá shān|泼水/pō shuǐ|广播/guǎng bō', '打开书包，找一个带拼音的东西，读给家人听。'),
   lesson(4, 'd t n l', '大地/dà dì|马路/mǎ lù|泥土/ní tǔ|弟弟/dì di|大树/dà shù|图书/tú shū|路灯/lù dēng|女孩/nǚ hái', '下次走过教室或图书角，读读门牌上的拼音。'),

@@ -7,8 +7,8 @@ import { cleanForest, saveForest, readForest, forestKey, cardKey } from '../src/
 import { exportProgress, mergeProgress } from '../src/core/transfer.js';
 
 test('Each supplied lesson has eight spoken word cards and a playable full lesson', () => {
-  assert.deepEqual(forestLessons.map(row => row.number), Array.from({ length: 13 }, (_, i) => i + 2));
-  assert.equal(wordBank.size, 102);
+  assert.deepEqual(forestLessons.map(row => row.number), Array.from({ length: 14 }, (_, i) => i + 1));
+  assert.equal(wordBank.size, 110);
   for (const row of forestLessons) {
     const deck = newRound('pinyin', String(row.number));
     assert.equal(deck.length, 8);
@@ -60,4 +60,25 @@ test('Forest progress survives reimport, merges disjoint cards and accepts earli
   fresh.setItem(forestKey, 'bad');
   assert.throws(() => saveForest(fresh, ['pinyin/大米']));
   assert.equal(fresh.getItem(forestKey), 'bad');
+});
+
+test('Page 110 preserves all 29 signs and examples alongside the earlier extra card', () => {
+  const page = roundPool('radicals', '课本第 110 页');
+  assert.equal(page.map(card => card.sign).join(''), '亻八人⺈勹丷讠阝土扌艹口囗彡犭夂门氵宀辶女纟木日月灬禾穴⺮');
+  assert.equal(page.map(card => card.examples).join(''), '作件公今会兔包句关前说话院地把打莲花叶喝国回影彩狗夏冬闪问江流家它进这奶妹绿红树桥晚明朋点秋和空笔答');
+  assert.deepEqual(cleanForest(['radicals/虫', 'radicals/氵']), ['radicals/虫', 'radicals/氵']);
+  for (const row of page) assert.ok([...row.examples].every(ch => row.family.includes(ch)));
+});
+
+test('Tone rounds cover every sheet and preserve the umlaut when determining the tone', () => {
+  for (const row of forestLessons) {
+    const group = String(row.number);
+    const cards = roundPool('tones', group);
+    assert.ok(cards.length >= 5);
+    assert.ok(cards.every(card => card.answer));
+    assert.equal(newRound('tones', group).length, 5);
+  }
+  for (const [syllable, label] of [['ǖ','一'], ['ǘ','二'], ['ǚ','三'], ['ǜ','四'], ['è','四'], ['é','二']]) {
+    assert.equal(roundPool('tones').find(card => card.syllable === syllable).answer[0], label);
+  }
 });

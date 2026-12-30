@@ -1,8 +1,10 @@
+import { tones } from './forestTones.js?v=2.6.0';
 import { shuffleArray } from './classifierLogic.js';
-import { forestLessons, wordBank } from './forestLessons.js?v=2.5.0';
+import { forestLessons, wordBank } from './forestLessons.js?v=2.6.0';
 
 export const forestGames = [
   { id: 'pinyin', title: '拼音小喇叭', symbol: '📯', color: 'fern', art: 'lark-garden', intro: '读一张拼音卡，翻开听听自己读得怎么样。' },
+  { id: 'tones', title: '声调小歌手', symbol: '🎶', color: 'ochre', art: 'tones', intro: '先读出声音，再为拼音选对声调。' },
   { id: 'sounds', title: '萤火虫听音会', symbol: '✨', color: 'night', art: 'moon', intro: '听清一个词，为它点亮写对拼音的萤火虫。' },
   { id: 'bridge', title: '音节搭桥', symbol: '🪵', color: 'water', art: 'lotus', intro: '把音节木板依次铺好，让小鸟走到对岸。' },
   { id: 'radicals', title: '偏旁小侦探', symbol: '🔎', color: 'ochre', art: 'autumn', intro: '认出偏旁，说两个字，再找出藏在字卡里的伙伴。' },
@@ -13,6 +15,8 @@ function sound(word, group, other1, other2, hint) {
   return { word, group, answer: pinyin, options: [pinyin, other1, other2], hint };
 }
 export const sounds = [
+  sound('鹅', '声调', 'è', 'ě', '鹅读二声，声音往上扬。'),
+  sound('饿了', '声调', 'é le', 'ě le', '饿读四声，了轻轻读。'),
   sound('玉米', '声调', 'yú mǐ', 'yǔ mǐ', '听第一个音，是往下落，还是往上扬？'),
   sound('兔子', '声调', 'tú zi', 'tǔ zi', '听「兔」的声调，「子」要读得轻。'),
   sound('荷花', '声调', 'hè huā', 'hé huà', '听「荷」往上扬，再听「花」平平的声音。'),
@@ -56,28 +60,60 @@ export const bridge = [
   plank('耳朵', 0, '特殊韵母', 'ěr', 'ér èr', 'er 可以自己成为音节。耳读三声。'),
 ];
 
-function radical(sign, name, family, others) {
-  return { sign, name, family: [...family], others: [...others] };
+// Page 110 examples come first. Extra examples allow two matches even for single-example rows.
+function radical(sign, name, examples, more, others) {
+  return { sign, name, examples, family: [...examples, ...more], others: [...others] };
 }
 export const radicals = [
-  radical('氵', '三点水', '河海江湖', '日林明山'), radical('木', '木字旁', '林树村桥', '河吃妈草'),
-  radical('口', '口字旁', '吃喝叫唱', '手木大小'), radical('亻', '单人旁', '你他休们', '妈江明草'),
-  radical('艹', '草字头', '花草苗芽', '你吃村明'), radical('扌', '提手旁', '打拍拉提', '河村明妈'),
-  radical('女', '女字旁', '妈姐妹奶', '林花喝打'), radical('讠', '言字旁', '说话语讲', '江树唱妈'),
-  radical('日', '日字旁', '明时晴晚', '林河妈打'), radical('虫', '虫字旁', '蚂蚁虾虹', '妈花树灯'),
-  radical('辶', '走之', '过远近边', '吃草灯妈'), radical('纟', '绞丝旁', '红绿纸线', '唱花灯河'),
+  radical('亻', '单人旁', '作件', '你他', '妈江明草'),
+  radical('八', '八字头', '公', '分兮谷', '手木水禾'),
+  radical('人', '人字头', '今会', '全金', '口手木水'),
+  radical('⺈', '斜刀头', '兔', '色鱼角', '口木人手'),
+  radical('勹', '包字头', '包句', '勺勾', '大手月天'),
+  radical('丷', '倒八', '关前', '美羊', '口木人土'),
+  radical('讠', '言字旁', '说话', '语讲', '江树唱妈'),
+  radical('阝', '双耳旁', '院', '队阳都', '大手月天'),
+  radical('土', '提土旁', '地', '场坡块', '手木人山'),
+  radical('扌', '提手旁', '把打', '拍拉', '河村明妈'),
+  radical('艹', '草字头', '莲花', '苗芽', '你吃村明'),
+  radical('口', '口字旁', '叶喝', '叫唱', '手木大小'),
+  radical('囗', '国字框', '国回', '园圆', '大小手山'),
+  radical('彡', '三撇', '影彩', '形须', '日月山手'),
+  radical('犭', '反犬旁', '狗', '猫猪猴', '鱼羊鸟马'),
+  radical('夂', '折文', '夏冬', '各条', '木水人日'),
+  radical('门', '门字框', '闪问', '间闻', '木水人日'),
+  radical('氵', '三点水', '江流', '河海', '日林明山'),
+  radical('宀', '宝盖头', '家它', '字安', '木水人日'),
+  radical('辶', '走之底', '进这', '过远', '吃草灯妈'),
+  radical('女', '女字旁', '奶妹', '妈姐', '林花喝打'),
+  radical('纟', '绞丝旁', '绿红', '纸线', '唱花灯河'),
+  radical('木', '木字旁', '树桥', '林村', '河吃妈草'),
+  radical('日', '日字旁', '晚明', '时晴', '林河妈打'),
+  radical('月', '月字旁', '朋', '脸腿肚', '林河妈打'),
+  radical('灬', '四点底', '点', '黑热照', '木水人日'),
+  radical('禾', '禾字旁', '秋和', '种科', '日月口山'),
+  radical('穴', '穴字头', '空', '穿窗突', '林河妈打'),
+  radical('⺮', '竹字头', '笔答', '笑篮', '日月手山'),
 ];
+for (const [index, card] of radicals.entries()) card.group = index < 15 ? '左栏' : '右栏';
+// Keep the earlier extra card and its progress available outside the reference table.
+radicals.push({ ...radical('虫', '虫字旁', '蚂蚁', '虾虹', '妈花树灯'), group: '拓展' });
 
 export function roundPool(game, group = '') {
   if (game === 'pinyin') {
     const lesson = forestLessons.find(row => String(row.number) === group);
     return lesson ? lesson.words : [...wordBank.values()];
   }
-  const pool = { bridge, sounds, radicals }[game];
+  if (game === 'radicals' && group === '课本第 110 页') return radicals.filter(card => card.group !== '拓展');
+  const pool = { bridge, sounds, radicals, tones }[game];
   return group ? pool.filter(row => row.group === group) : pool;
 }
 
 export function newRound(game, group = '', random = Math.random) {
   const count = game === 'pinyin' && group ? 8 : 5;
-  return shuffleArray(roundPool(game, group), random).slice(0, count);
+  const cards = shuffleArray(roundPool(game, group), random);
+  if (game === 'tones' && !group) {
+    return [...new Map(cards.map(card => [card.syllable, card])).values()].slice(0, count);
+  }
+  return cards.slice(0, count);
 }
