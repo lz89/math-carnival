@@ -1,4 +1,4 @@
-import { forestMenu, mountForestGame } from './games/forest.js?v=2.6.0';
+import { forestMenu, mountForestGame } from './games/forest.js?v=2.6.1';
 import { forestGames } from './logic/forestGames.js?v=2.6.0';
 import { h } from './core/dom.js';
 import { lessons, shelves, shelfNames } from './logic/larkLessons.js?v=2.6.0';
@@ -113,7 +113,7 @@ function mount(root) {
     const today = dailyLesson();
     const deck = shelves[shelf];
     return [h('section', { className: 'lark-cover' },
-      h('div', { className: 'cover-panel' }, h('h1', {}, '百灵故事林'), h('p', {}, '来读一首诗，听一对近音，或去树林里找字。'),
+      h('div', { className: 'cover-panel' }, h('h1', {}, '语文乐园'), h('p', {}, '拼一拼，认一认，再背一首童谣。'),
         lessonLink(today, '练今日一篇 →', 'lark-primary'), h('small', {}, '今日篇目 · ' + today.title)),
       h('img', { className: 'library-cover-art', src: './src/assets/lark/lark-garden.jpg', alt: '' })),
       forestMenu(),

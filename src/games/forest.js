@@ -9,7 +9,7 @@ const button = (text, onClick, className = 'lark-light', attrs = {}) =>
   h('button', { type: 'button', className, onClick, ...attrs }, text);
 const primary = (text, click) => button(text, click, 'lark-primary');
 const icon = (text, cls = '') => h('span', { className: cls, 'aria-hidden': 'true' }, text);
-const back = () => h('a', { href: '#library', className: 'shelf-back' }, '← 回故事林');
+const back = () => h('a', { href: '#library', className: 'shelf-back' }, '← 回语文乐园');
 
 export function forestMenu() {
   return h('section', { className: 'forest-menu', 'aria-label': '语文小游戏' },

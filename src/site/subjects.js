@@ -11,7 +11,7 @@ export const subjects = [
     action: '去学英语', theme: 'apricot', art: 'right',
   },
   {
-    id: 'chinese', page: 'chinese.html', name: '百灵故事林', nav: '语文',
+    id: 'chinese', page: 'chinese.html', name: '语文乐园', nav: '语文',
     description: '听音辨拼音，搭桥拼音节，找偏旁伙伴，也可以跟着小百灵背课文。',
     action: '去学语文', theme: 'plum', art: 'center',
   },
