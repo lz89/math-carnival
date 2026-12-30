@@ -1,18 +1,19 @@
 import { h } from '../core/dom.js';
-import { subjects } from './subjects.js?v=2.4.1';
+import { subjects } from './subjects.js?v=2.5.0';
 import { GAMES } from '../games/registry.js?v=1.12.0';
 import { readStoredProgress } from '../core/storage.js?v=2.1.0';
 import { readSeen } from '../core/englishCollection.js?v=2.2.0';
 import { totalCards } from '../logic/englishCards.js?v=2.2.0';
 
-import { lessons } from '../logic/larkLessons.js?v=2.3.0';
+import { readForest } from '../logic/forestProgress.js?v=2.5.0';
 import { readPractice } from '../logic/larkPractice.js?v=2.3.0';
 
 const summaries = {
   chinese: () => {
-    let practiced = 0;
-    try { practiced = Object.keys(readPractice(localStorage)).length; } catch { /* The shelf also works without storage. */ }
-    return practiced ? `已练 ${practiced} / ${lessons.length} 篇` : '课文小百灵 · 22 张背诵卡';
+    let practiced = 0, cards = 0;
+    try { practiced = Object.keys(readPractice(localStorage)).length; } catch { /* Still show the games. */ }
+    try { cards = readForest(localStorage).length; } catch { /* Still show the bookshelf. */ }
+    return practiced || cards ? `背诵 ${practiced} 篇 · 闯关 ${cards} 张` : '4 个小游戏 · 22 张背诵卡';
   },
   math: () => {
     const { stamps } = readStoredProgress();

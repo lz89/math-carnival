@@ -1,3 +1,5 @@
+import { forestMenu, mountForestGame } from './games/forest.js?v=2.5.0';
+import { forestGames } from './logic/forestGames.js?v=2.5.0';
 import { h } from './core/dom.js';
 import { lessons, shelves, shelfNames } from './logic/larkLessons.js?v=2.3.0';
 import { levels, firstWords, availableLevels, dailyLesson, drawLesson, readPractice, recordPractice } from './logic/larkPractice.js?v=2.3.0';
@@ -20,7 +22,7 @@ const lessonLink = (item, label, css) => h('a', { className: css, href: '#' + it
 const levelName = id => levels.find(level => level.id === id)?.label ?? '练过一遍';
 
 function mount(root) {
-  let item, mode, index, shown, hints, selectedHint, visibleHint, result, audio;
+  let forest, item, mode, index, shown, hints, selectedHint, visibleHint, result, audio;
   let shelf = 0, previousDraw, storageMessage = '', records = {};
   function refreshRecords() {
     try { records = readPractice(localStorage); }
@@ -64,11 +66,14 @@ function mount(root) {
     return h('div', { className: 'voice-control' }, player, button, status);
   }
   function navigate(event) {
+    forest?.destroy(); forest = null;
     stopAudio(); refreshRecords();
+    const game = forestGames.find(entry => location.hash === '#' + entry.id);
     item = lessons.find(card => '#' + card.id === location.hash);
     if (item) shelf = shelves.findIndex(cards => cards.includes(item));
     mode = 'read'; index = 0; shown = false; hints = 0; result = null;
-    render();
+    if (game) forest = mountForestGame(root, game);
+    else render();
     if (event) { root.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   }
   function enter(next) {
@@ -104,11 +109,11 @@ function mount(root) {
     const today = dailyLesson();
     const deck = shelves[shelf];
     return [h('section', { className: 'lark-cover' },
-      h('div', { className: 'cover-panel' }, h('p', { className: 'lark-kicker' }, '百灵故事林'),
-        h('h1', {}, '课文小百灵'), h('p', {}, '听一篇，读一遍，再背给家人听。'),
+      h('div', { className: 'cover-panel' }, h('h1', {}, '百灵故事林'), h('p', {}, '来读一首诗，听一对近音，或去树林里找字。'),
         lessonLink(today, '练今日一篇 →', 'lark-primary'), h('small', {}, '今日篇目 · ' + today.title)),
       h('img', { className: 'library-cover-art', src: './src/assets/lark/lark-garden.jpg', alt: '' })),
-      h('section', { className: 'lark-library' }, h('div', { className: 'library-heading' }, h('h2', {}, '我的背诵书架'),
+      forestMenu(),
+      h('section', { className: 'lark-library' }, h('div', { className: 'library-heading' }, h('h2', {}, '课文小百灵 · 背诵书架'),
         action('抽一篇 ↻', () => { const card = drawLesson(deck, previousDraw); previousDraw = card.id; location.hash = card.id; })),
       h('div', { className: 'shelf-tabs', 'aria-label': '选择书架' }, shelves.map((cards, i) =>
         action(shelfNames[i] + ' · ' + cards.length, () => { shelf = i; render(); }, 'shelf-tab', { 'aria-pressed': String(shelf === i) }))),
@@ -218,7 +223,7 @@ function mount(root) {
   }
   window.addEventListener('hashchange', navigate);
   navigate();
-  return { destroy() { stopAudio(); window.removeEventListener('hashchange', navigate); } };
+  return { destroy() { forest?.destroy(); stopAudio(); window.removeEventListener('hashchange', navigate); } };
 }
 
 const root = document.querySelector('#lark');

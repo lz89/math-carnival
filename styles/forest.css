@@ -1,0 +1,91 @@
+/* SIL Andika, distributed under the license alongside the font file. */
+@font-face {
+  font-family:"Andika";
+  src:url("../src/assets/andika/Andika-Medium.woff2") format("woff2");
+  font-style:normal;font-weight:500;font-display:swap;
+}
+.forest-menu {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 30px}
+.fern {--forest:#326046;--wash:#e7f0da}
+.night {--forest:#485578;--wash:#edf0fb}
+.water {--forest:#236267;--wash:#e2f0ed}
+.ochre {--forest:#81512a;--wash:#f6e8cb}
+.forest-link {display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #cfcbb8;border-radius:8px 18px;background:var(--wash);box-shadow:0 3px 0 #e6decb}
+.forest-symbol {display:grid;place-items:center;flex:none;width:52px;height:52px;font-size:30px;border-radius:50%;background:#fffaf0}
+.forest-link div {flex:1}
+.forest-link strong {display:block;color:var(--forest);font:700 23px/1.4 "Songti SC","STSong",serif}
+.forest-link small {display:block;color:#4f584f;line-height:1.55}
+.forest-link:hover {border-color:var(--forest)}
+.forest-page {max-width:740px;margin:0 auto}
+.forest-heading {display:flex;align-items:center;gap:14px;margin:12px 0 20px}
+.forest-heading .forest-symbol {background:var(--wash);border:1px solid var(--line)}
+.forest-heading h1 {font-size:clamp(28px,5vw,46px);color:var(--forest)}
+.forest-board {background:var(--sheet);padding:clamp(18px,4vw,35px);border:1px solid var(--line);border-top:5px solid var(--forest);border-radius:7px 20px;box-shadow:0 4px 0 #e8dfcc;text-align:center}
+.forest-board:focus {outline:none}
+.forest-board>p,.forest-start p {line-height:1.65;font-size:17px;margin:12px 0}
+.forest-board h2 {font-size:clamp(24px,4vw,35px)}
+.forest-start {display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:clamp(16px,4vw,30px);text-align:left}
+.forest-start img {display:block;object-fit:contain;width:100%;height:auto;border-radius:5px 16px}
+.forest-start>div {display:grid;justify-items:start;gap:10px}
+.forest-start small,.forest-life {color:#4f6252}
+.forest-select {display:grid;gap:5px;margin-bottom:6px;max-width:100%;font-size:14px;font-weight:650}
+.forest-select select {width:100%;min-height:44px;padding:7px 12px;color:#334b3e;background:#fff;border:1px solid #a6af9f;border-radius:9px}
+.forest-round {display:flex;gap:12px;align-items:center;color:#546053;font-size:14px;text-align:left}
+.forest-round progress {width:80px;height:8px;accent-color:var(--forest)}
+.lark-main .forest-board .lark-primary {background:var(--forest);border-color:var(--forest);box-shadow:0 2px 0 #263b2c}
+.forest-flash,.forest-radical,.forest-target {padding:22px 12px;margin:16px 0;border-radius:8px 18px;background:var(--wash);color:var(--forest);display:grid;gap:8px;place-items:center}
+.forest-spelling,.forest-choice,.plank {font-family:"Andika","Avenir Next",Arial,"PingFang SC",sans-serif!important;line-height:1.5;letter-spacing:.015em}
+.forest-spelling {font-size:clamp(27px,5.4vw,50px);text-wrap:balance}
+.forest-word {font-size:26px}
+.forest-actions,.forest-choices {display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:15px 0 4px}
+.forest-choice {min-width:55px;min-height:48px;padding:8px 17px;border-radius:11px;border:1px solid #aaa78f;background:#fffcf1;color:var(--forest)!important;font-size:clamp(21px,4vw,29px)!important;font-weight:650;box-shadow:0 3px 0 #dbd2bb}
+.forest-choice:hover:enabled {background:var(--wash);border-color:var(--forest)}
+.forest-choice:disabled {background:#efede6;color:#6d716b!important;box-shadow:none}
+.forest-choice[data-match=yes] {background:#dcecd2;color:#285b38!important}
+.forest-night {background:radial-gradient(ellipse at 72% 60%,#505b85,#27344f 76%);border-radius:9px 20px;padding:17px 10px 20px;margin:15px 0 23px}
+.fireflies {display:block;color:#ffe794;letter-spacing:.3em;font-size:27px;margin-bottom:10px}
+.forest-voice {display:grid;place-items:center}
+.forest-audio-note:not(:empty) {font-size:14px;padding:6px 8px;color:#873e28;background:#fff9e8;border-radius:8px}
+.forest-note:empty {display:none}
+.forest-note {color:#86402d;padding:5px 0}
+.forest-note.success {color:#2e6343}
+.forest-target {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:0}
+.forest-target strong,.forest-radical strong {font:700 48px/1.4 "Kaiti SC","Songti SC",serif}
+.forest-target small {font-size:16px}
+.forest-stream {display:flex;align-items:center;justify-content:center;gap:7px;background:repeating-linear-gradient(-8deg,#d8eeec,#d8eeec 14px,#cfe6e2 15px,#d8eeec 18px);padding:18px 7px;border-radius:5px 5px 17px 9px}
+.plank {min-width:38px;background:#f6f7ea;border:2px dashed #769c95;padding:3px 7px;border-radius:5px;font-size:23px;color:#46645a}
+.plank.placed {background:#efd5a0;border:2px solid #a07944;color:#614425}
+.radical-choices .forest-choice {font-family:"Kaiti SC","Songti SC",serif!important}
+.forest-radical strong {font-size:60px}
+.forest-finish-icon {display:block;font-size:44px;padding:8px}
+.forest-review-words {color:var(--forest)}
+.forest-life {border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:600px) {
+  .forest-menu {grid-template-columns:1fr;gap:9px}
+  .forest-link {padding:12px;gap:12px}
+  .forest-symbol {width:44px;height:44px;font-size:25px}
+  .forest-start {grid-template-columns:1fr;text-align:center}
+  .forest-start img {width:min(56%,165px);justify-self:center}
+  .forest-start>div {justify-items:center}
+  .forest-start p {margin:0}
+  .forest-heading {margin:5px 0 15px}
+}
+
+.forest-night.lit .fireflies {color:#fff1a4;text-shadow:0 0 6px #ffdf5e,0 0 18px #ffeaa6}
+.forest-stream {padding-top:32px}
+.forest-bank,.plank {position:relative}
+.forest-bank {width:24px;height:32px;display:grid;place-items:center;color:#356454}
+.bridge-bird {position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:20px/1 system-ui}
+.lark-main .forest-choice[data-retry=yes] {border:2px dashed #ab6049;background:#fff0e8;color:#824634!important}
+.forest-choice[data-match=yes]::after {content:" ✓";font:600 14px system-ui}
+.forest-note.success {font-size:20px;font-weight:650}
+.forest-board .forest-found,.forest-board .forest-tip {font-size:15px;color:#526255}
+.forest-stream {background:linear-gradient(100deg,#a6bf93 0 7%,transparent 8% 92%,#a6bf93 93%),repeating-linear-gradient(-8deg,#d8eeec,#d8eeec 14px,#cfe6e2 15px,#d8eeec 18px)}
+.plank {font-size:clamp(24px,4vw,31px)}
+.bridge-bird {font-size:26px}
+@media(max-width:600px) {
+  .sound-choices {display:grid;grid-template-columns:minmax(0,1fr)}
+  .sound-choices .forest-choice {font-size:24px!important;line-height:1.45}
+}
+
+.forest-spelling,.forest-choice,.plank {font-weight:500}
+.forest-page .forest-note,.forest-tip,.forest-select select {font-family:"Andika","PingFang SC",sans-serif}

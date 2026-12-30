@@ -1,3 +1,4 @@
+import { cleanForest, readForest, saveForest } from '../logic/forestProgress.js?v=2.5.0';
 import { STORAGE_KEY, transferSourceKey, sanitizeStampRecord } from './storage.js?v=2.1.0';
 import { seenStorageKey, isKnownCard } from './englishCollection.js?v=2.2.0';
 import { GAMES } from '../games/registry.js?v=1.12.0';
@@ -14,7 +15,7 @@ function readLocal(storage) {
   if ((math !== null && (!isRecord(math) || !isRecord(math.stamps))) || !Array.isArray(cards)) {
     throw Error('这个浏览器的学习记录格式异常。');
   }
-  return { math, cards, recitations: readPractice(storage) };
+  return { math, cards, forest: readForest(storage), recitations: readPractice(storage) };
 }
 
 function cleanStamps(stamps) {
@@ -39,13 +40,14 @@ export function validateTransfer(data) {
   return {
     format, source: data.source, stamps: cleanStamps(data.stamps),
     cards: [...new Set(data.cards.filter(isKnownCard))],
+    forest: cleanForest(data.forest === undefined ? [] : data.forest),
     recitations: cleanPractice(data.recitations === undefined ? {} : data.recitations),
     settings: data.settings && { sound: data.settings.sound, voice: data.settings.voice },
   };
 }
 
 export function exportProgress(storage) {
-  const { math, cards, recitations } = readLocal(storage);
+  const { math, cards, recitations, forest } = readLocal(storage);
   let source = storage.getItem(transferSourceKey);
   if (!sourceId.test(source)) {
     // getRandomValues also works on the HTTP LAN preview.
@@ -53,7 +55,7 @@ export function exportProgress(storage) {
     source = Array.from(bytes, n => n.toString(16).padStart(2, '0')).join('');
     storage.setItem(transferSourceKey, source);
   }
-  return validateTransfer({ format, source, stamps: math?.stamps ?? {}, cards, recitations,
+  return validateTransfer({ format, source, stamps: math?.stamps ?? {}, cards, recitations, forest,
     settings: math ? { sound: math.settings?.sound ?? true, voice: math.settings?.voice ?? false } : null });
 }
 
@@ -74,6 +76,7 @@ export function mergeProgress(storage, input) {
       importedCounts: { ...imported, [data.source]: Math.max(old.count, imported[data.source] ?? 0) } };
   }
   // The merges are idempotent, including retries after an interrupted write.
+  if (data.forest.length) saveForest(storage, data.forest);
   if (Object.keys(data.recitations).length) {
     storage.setItem(practiceKey, JSON.stringify(mergePractice(recitations, data.recitations)));
   }

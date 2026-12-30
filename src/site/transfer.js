@@ -1,5 +1,5 @@
 import { h } from '../core/dom.js';
-import { exportProgress, validateTransfer, mergeProgress } from '../core/transfer.js?v=2.3.0';
+import { exportProgress, validateTransfer, mergeProgress } from '../core/transfer.js?v=2.5.0';
 
 const destination = 'https://playlearn.lzhang.xyz';
 const sources = new Map([
@@ -10,7 +10,7 @@ const controls = document.querySelector('#transfer-controls');
 const status = document.querySelector('#transfer-status');
 const button = (label, onClick) => h('button', { type: 'button', onClick }, label);
 const tell = message => { status.textContent = message; };
-const summary = data => Object.keys(data.stamps).length + ' 枚数学印章、' + data.cards.length + ' 张英语词卡、' + Object.keys(data.recitations).length + ' 篇语文背诵记录';
+const summary = data => Object.keys(data.stamps).length + ' 枚数学印章、' + data.cards.length + ' 张英语词卡、' + Object.keys(data.recitations).length + ' 篇背诵记录、' + data.forest.length + ' 张语文闯关卡';
 const ready = 'playlearn:ready:1';
 const send = 'playlearn:transfer:1';
 const isDestination = location.origin === destination;

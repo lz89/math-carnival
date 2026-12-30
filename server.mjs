@@ -24,6 +24,7 @@ const MIME_TYPES = {
   '.mp3': 'audio/mpeg',
   '.wav': 'audio/wav',
   '.webp': 'image/webp',
+  '.woff2': 'font/woff2',
   '.jpg': 'image/jpeg',
   '.ico': 'image/x-icon',
 };

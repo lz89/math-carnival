@@ -12,7 +12,7 @@ export const subjects = [
   },
   {
     id: 'chinese', page: 'chinese.html', name: '百灵故事林', nav: '语文',
-    description: '和课文小百灵看图读诗、轮流问答，把整篇背给家人听。',
+    description: '听音辨拼音，搭桥拼音节，找偏旁伙伴，也可以跟着小百灵背课文。',
     action: '去学语文', theme: 'plum', art: 'center',
   },
 ];
